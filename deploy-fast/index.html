@@ -1,0 +1,2028 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>泸香记 APP Demo 2.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F1EA; --paper2:#EFE7D8; --card:#FFFDF8; --ink:#332E29;
+  --ink2:#6E6459; --ink3:#9A8F80; --wine:#7A2B2B; --wine2:#93393A;
+  --gold:#C9A863; --gold2:#A9884A; --line:#E2D8C4; --line2:#D5C8AC;
+  --serif:"Noto Serif SC","Songti SC","STSong","SimSun",serif;
+  --sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--sans);color:var(--ink);background:#E9E0CE;
+  background-image:radial-gradient(ellipse 90% 60% at 50% 0%,#F3ECDC 0%,#E9E0CE 70%);
+  min-height:100dvh;display:flex;align-items:center;justify-content:center;
+}
+button{font-family:inherit;cursor:pointer;background:none;border:none;color:inherit;padding:0}
+button{min-height:36px}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+
+/* ---------- phone shell ---------- */
+.stage{display:flex;align-items:center;gap:56px;padding:28px 20px}
+.side{display:none;max-width:300px}
+.side .k{font-size:12px;letter-spacing:.35em;color:var(--wine);font-weight:700}
+.side h1{font-family:var(--serif);font-weight:900;font-size:44px;margin:14px 0 6px;letter-spacing:.06em}
+.side .en{letter-spacing:.5em;font-size:11px;color:var(--ink2)}
+.side p{font-size:13.5px;line-height:1.9;color:var(--ink2);margin:20px 0}
+.side .arch{border-top:1px solid var(--line2);padding-top:16px;font-size:13px;line-height:2.15;color:var(--ink2)}
+.side .arch b{color:var(--ink);font-family:var(--serif)}
+.side .now{margin-top:18px;font-size:12.5px;color:var(--wine);background:rgba(122,43,43,.07);
+  border:1px solid rgba(122,43,43,.18);border-radius:10px;padding:10px 14px;line-height:1.7}
+@media(min-width:1024px){.side{display:block}}
+
+.phone{
+  width:402px;max-width:100vw;height:min(874px,100dvh);background:var(--paper);
+  display:flex;flex-direction:column;position:relative;overflow:hidden;flex:none;
+}
+@media(min-width:560px){
+  .phone{border-radius:46px;border:1px solid #CBBfa4;
+    box-shadow:0 30px 80px rgba(51,46,41,.28),0 4px 18px rgba(51,46,41,.18),inset 0 0 0 6px #2b2723}
+  .stage{padding:24px 20px}
+}
+@media(max-width:559px){.stage{padding:0}.phone{width:100vw;height:100dvh}}
+
+/* status bar (prototype chrome) */
+.statusbar{flex:none;height:38px;display:flex;align-items:flex-end;justify-content:space-between;
+  padding:0 26px 4px;font-size:13px;font-weight:700;letter-spacing:.02em;position:relative;z-index:30}
+.statusbar .icons{display:flex;gap:6px;align-items:center;color:var(--ink)}
+.notch{position:absolute;left:50%;top:8px;transform:translateX(-50%);width:104px;height:24px;
+  background:#2b2723;border-radius:14px}
+@media(max-width:559px){.notch{display:none}.statusbar{display:none}}
+
+/* top bar for sub pages */
+.topbar{flex:none;display:none;align-items:center;gap:8px;padding:8px 14px 10px;
+  border-bottom:1px solid var(--line);background:rgba(245,241,234,.96);z-index:20}
+.topbar.on{display:flex}
+.backbtn{width:38px;height:38px;flex:none;display:flex;align-items:center;justify-content:center;
+  border:1px solid var(--line2);border-radius:12px;background:var(--card)}
+.backbtn:active{background:var(--paper2)}
+.crumb{min-width:0}
+.crumb .path{font-size:11px;color:var(--ink3);letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crumb .path b{color:var(--wine);font-weight:700}
+.crumb .ttl{font-family:var(--serif);font-weight:900;font-size:17px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+#screen{flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none;position:relative}
+#screen::-webkit-scrollbar{display:none}
+.page{animation:pin .28s ease both}
+@keyframes pin{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.page{animation:none}}
+
+/* tab bar */
+.tabbar{flex:none;display:flex;background:rgba(255,253,248,.97);border-top:1px solid var(--line);
+  padding:6px 10px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.tabbar.hide{display:none}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 0 2px;
+  color:var(--ink3);font-size:11.5px;font-weight:500;border-radius:14px;min-height:54px}
+.tab svg{width:27px;height:27px}
+.tab.on{color:var(--wine);font-weight:700}
+.tab:active{background:var(--paper2)}
+
+/* ---------- shared ---------- */
+.wrap{padding:0 20px}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;margin:26px 0 14px}
+.sec-head h2{font-family:var(--serif);font-weight:900;font-size:20px;margin:0;letter-spacing:.04em}
+.sec-head .more{font-size:12.5px;color:var(--wine);font-weight:700;padding:6px 2px;min-height:32px}
+.sec-head .sub{font-size:12px;color:var(--ink3)}
+.rule{height:1px;background:var(--line);margin:0 20px}
+.eyebrow{font-size:11px;letter-spacing:.32em;color:var(--gold2);font-weight:700}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:999px;
+  font-size:14px;font-weight:700;padding:11px 22px;min-height:44px}
+.btn svg{width:19px;height:19px;flex:none}
+.btn-wine{background:var(--wine);color:#FBF3E4}
+.btn-wine:active{background:var(--wine2)}
+.btn-line{border:1px solid var(--line2);color:var(--ink);background:var(--card)}
+.chip{display:inline-flex;align-items:center;padding:7px 14px;border-radius:999px;border:1px solid var(--line2);
+  font-size:13px;background:var(--card);min-height:36px;font-weight:500}
+.chip.on{background:var(--wine);border-color:var(--wine);color:#FBF3E4;font-weight:700}
+.tag{font-size:10.5px;letter-spacing:.14em;color:var(--gold2);border:1px solid var(--line2);
+  border-radius:5px;padding:2px 6px;font-weight:700;white-space:nowrap}
+.seal{display:inline-flex;align-items:center;justify-content:center;background:var(--wine);color:#F7EBD2;
+  font-family:var(--serif);font-weight:900;border-radius:6px;letter-spacing:.05em}
+.toast{position:absolute;left:50%;bottom:104px;transform:translate(-50%,16px);background:var(--ink);
+  color:#F5F1EA;font-size:13px;padding:11px 18px;border-radius:999px;opacity:0;pointer-events:none;
+  transition:.25s;z-index:60;white-space:nowrap;box-shadow:0 10px 28px rgba(51,46,41,.3)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.favbtn{width:40px;height:40px;flex:none;display:flex;align-items:center;justify-content:center;
+  border:1px solid var(--line2);border-radius:12px;background:var(--card);color:var(--ink3)}
+.favbtn.on{color:var(--wine);border-color:rgba(122,43,43,.4);background:rgba(122,43,43,.06)}
+
+/* ---------- onboarding ---------- */
+.onboard{min-height:100%;display:flex;flex-direction:column;padding:26px 28px 30px}
+.onboard .skip{align-self:flex-end;font-size:13px;color:var(--ink3);padding:8px 4px}
+.onboard .art{flex:1;display:flex;align-items:center;justify-content:center;padding:18px 0}
+.onboard h2{font-family:var(--serif);font-weight:900;font-size:31px;line-height:1.35;margin:0 0 12px;letter-spacing:.03em}
+.onboard h2 em{font-style:normal;color:var(--wine)}
+.onboard p{font-size:14.5px;line-height:1.95;color:var(--ink2);margin:0 0 8px}
+.dots{display:flex;gap:7px;margin:22px 0}
+.dots i{width:7px;height:7px;border-radius:99px;background:var(--line2);transition:.25s}
+.dots i.on{width:24px;background:var(--wine)}
+.onboard .cta{width:100%;padding:15px;font-size:15.5px}
+
+/* ---------- home ---------- */
+.hero{position:relative}
+.hero svg{display:block;width:100%}
+.hero .brand{position:absolute;top:16px;left:20px;right:20px;display:flex;justify-content:space-between;align-items:flex-start}
+.hero .brand .name{font-family:var(--serif);font-weight:900;font-size:25px;letter-spacing:.14em}
+.hero .brand .en{font-size:9.5px;letter-spacing:.52em;color:var(--ink2);margin-top:3px}
+.hero .date{text-align:right;font-size:11.5px;color:var(--ink2);line-height:1.7}
+.hero .date b{color:var(--wine);font-family:var(--serif);font-size:13px}
+.hero-title{position:absolute;left:20px;bottom:18px}
+.hero-title .h{font-family:var(--serif);font-weight:900;font-size:31px;letter-spacing:.06em;line-height:1.2;
+  text-shadow:0 1px 0 rgba(245,241,234,.85)}
+.hero-title .h em{font-style:normal;color:var(--wine)}
+.hero-title .s{margin-top:7px;font-size:12px;color:var(--ink2);letter-spacing:.22em}
+
+.ask{margin:4px 20px 0;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.ask button{width:100%;display:flex;align-items:center;gap:14px;text-align:left;padding:16px 18px;min-height:64px}
+.ask button+button{border-top:1px solid var(--line)}
+.ask button:active{background:var(--paper)}
+.ask .no{font-family:var(--serif);font-weight:900;color:var(--gold);font-size:19px;width:30px;flex:none}
+.ask .q{flex:1}
+.ask .q b{font-family:var(--serif);font-size:16.5px;font-weight:700;display:block;letter-spacing:.02em}
+.ask .q span{font-size:12px;color:var(--ink3);display:block;margin-top:3px}
+.ask .arr{color:var(--ink3);flex:none}
+
+.chuanshan{margin:16px 20px 0;border-radius:20px;overflow:hidden;position:relative;display:block;
+  background:linear-gradient(120deg,#3A332B,#57493A 70%,#6E5A41);color:#F3E9D2}
+.chuanshan .in{padding:20px 20px 18px;position:relative;z-index:2}
+.chuanshan .eyebrow{color:var(--gold)}
+.chuanshan h3{font-family:var(--serif);font-weight:900;font-size:21px;margin:8px 0 6px;letter-spacing:.04em}
+.chuanshan p{margin:0;font-size:12.5px;line-height:1.8;color:#DCCDB0;max-width:230px}
+.chuanshan .go{margin-top:14px;display:inline-flex;align-items:center;gap:6px;background:var(--wine);
+  color:#FBF3E4;font-size:13px;font-weight:700;padding:9px 16px;border-radius:999px;min-height:38px}
+.chuanshan .figure{position:absolute;right:2px;bottom:0;z-index:1;opacity:.96}
+
+.king{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:0 20px}
+.king button{background:var(--card);border:1px solid var(--line);border-radius:18px;
+  padding:14px 4px 11px;display:flex;flex-direction:column;align-items:center;gap:7px;min-height:104px}
+.king button:active{background:var(--paper2)}
+.king svg{width:46px;height:46px}
+.king b{font-family:var(--serif);font-size:13.5px;font-weight:700}
+.king span{font-size:10px;color:var(--ink3);letter-spacing:.06em}
+
+.today{margin:0 20px;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--card);
+  width:calc(100% - 40px);text-align:left;padding:0;display:block}
+.today .band{background:linear-gradient(100deg,var(--wine),#8C3A34);color:#F7EBD2;padding:16px 18px;
+  display:flex;justify-content:space-between;align-items:center}
+.today .band .eyebrow{color:#E4C98F}
+.today .band h3{font-family:var(--serif);font-weight:900;font-size:19px;margin:5px 0 0;letter-spacing:.03em}
+.today .band .when{text-align:right;font-size:11.5px;line-height:1.7;color:#EBD9B8}
+.today .band .when b{font-size:15px;color:#fff;font-family:var(--serif)}
+.today .desc{padding:14px 18px 16px;font-size:13px;line-height:1.85;color:var(--ink2)}
+.today .desc b{color:var(--wine)}
+
+.deep{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding:0 20px 8px}
+.deep button{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:15px 8px 12px;
+  display:flex;flex-direction:column;align-items:center;gap:6px;min-height:92px}
+.deep button:active{background:var(--paper2)}
+.deep svg{width:30px;height:30px;color:var(--wine)}
+.deep b{font-family:var(--serif);font-size:14px}
+.deep span{font-size:10.5px;color:var(--ink3)}
+.foot-note{text-align:center;font-size:11px;color:var(--ink3);letter-spacing:.24em;padding:22px 0 30px}
+
+/* ---------- list headers ---------- */
+.list-head{padding:22px 20px 6px}
+.list-head .eyebrow{margin-bottom:8px}
+.list-head h1{font-family:var(--serif);font-weight:900;font-size:30px;margin:0;letter-spacing:.05em}
+.list-head h1 em{font-style:normal;color:var(--wine)}
+.list-head p{font-size:13.5px;line-height:1.9;color:var(--ink2);margin:10px 0 0}
+.list-head .loc{font-size:11px;color:var(--ink3);letter-spacing:.14em;margin-top:12px}
+
+/* zhiwei list */
+.ji{margin:14px 20px 0;background:var(--card);border:1px solid var(--line);border-radius:20px;
+  width:calc(100% - 40px);text-align:left;padding:20px;display:flex;gap:16px;align-items:flex-start}
+.ji:active{background:var(--paper)}
+.ji .num{font-family:var(--serif);font-weight:900;font-size:30px;color:var(--gold);line-height:1;flex:none;width:44px}
+.ji .num small{display:block;font-size:10px;letter-spacing:.3em;color:var(--ink3);margin-top:6px;font-weight:700}
+.ji .body{flex:1;min-width:0}
+.ji h3{font-family:var(--serif);font-weight:900;font-size:19px;margin:0;letter-spacing:.03em}
+.ji h3 span{color:var(--wine);margin-right:8px}
+.ji p{font-size:13px;line-height:1.8;color:var(--ink2);margin:7px 0 10px}
+.ji .meta{display:flex;gap:8px;align-items:center;font-size:11px;color:var(--ink3)}
+.ji .read{color:var(--wine);font-weight:700}
+
+/* reading page */
+.read-hero{padding:24px 20px 0}
+.read-hero .kicker{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.read-hero h1{font-family:var(--serif);font-weight:900;font-size:29px;line-height:1.35;margin:0;letter-spacing:.02em}
+.read-hero .lead{font-size:14.5px;line-height:1.95;color:var(--ink2);margin:14px 0 0}
+.photo{margin:20px 20px 0;border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.photo img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.photo figcaption{font-size:11.5px;color:var(--ink3);padding:9px 14px;background:var(--card);letter-spacing:.04em}
+.prose{padding:8px 20px 0}
+.prose h3{font-family:var(--serif);font-weight:900;font-size:17px;margin:24px 0 10px;letter-spacing:.04em;
+  display:flex;align-items:center;gap:10px}
+.prose h3::before{content:"";width:18px;height:2px;background:var(--gold);flex:none}
+.prose p{font-size:15px;line-height:2.05;color:#453E36;margin:0 0 14px;text-align:justify}
+.prose p b{color:var(--wine)}
+.comment{margin:26px 20px 0;background:linear-gradient(140deg,#FBF6E9,#F3EAD3);border:1px solid var(--line2);
+  border-radius:20px;padding:20px;position:relative}
+.comment .who{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.comment .who .avatar{width:44px;height:44px;border-radius:50%;background:#3A332B;display:flex;
+  align-items:flex-end;justify-content:center;overflow:hidden;flex:none}
+.comment .who b{font-family:var(--serif);font-size:15.5px;display:block}
+.comment .who span{font-size:11px;color:var(--ink3);letter-spacing:.1em}
+.comment p{font-family:var(--serif);font-size:15px;line-height:2;margin:0;color:#4A4034}
+.comment .seal{position:absolute;right:18px;bottom:16px;width:34px;height:34px;font-size:15px;opacity:.92}
+.read-actions{display:flex;gap:10px;padding:22px 20px 6px}
+.read-actions .btn{flex:1}
+.next-ji{margin:16px 20px 30px;width:calc(100% - 40px);background:var(--ink);color:#F0E7D3;border-radius:18px;
+  padding:18px 20px;text-align:left;display:flex;justify-content:space-between;align-items:center;min-height:72px}
+.next-ji small{font-size:11px;letter-spacing:.26em;color:var(--gold);display:block;margin-bottom:5px}
+.next-ji b{font-family:var(--serif);font-size:17px}
+
+/* taste interactive */
+.taste-tabs{display:flex;gap:8px;padding:4px 20px 0}
+.taste-tabs button{flex:1;border:1px solid var(--line2);background:var(--card);border-radius:14px;
+  padding:12px 4px;font-family:var(--serif);font-weight:900;font-size:17px;min-height:56px;color:var(--ink2)}
+.taste-tabs button small{display:block;font-family:var(--sans);font-weight:500;font-size:10.5px;color:var(--ink3);margin-top:3px;letter-spacing:.1em}
+.taste-tabs button.on{background:var(--wine);border-color:var(--wine);color:#FBF3E4}
+.taste-tabs button.on small{color:#E4C98F}
+.taste-body{margin:14px 20px 0;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.taste-body p{font-size:14.5px;line-height:2;color:#453E36;margin:0}
+.meters{margin:16px 20px 0;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.meters h4{font-family:var(--serif);font-weight:900;font-size:16px;margin:0 0 4px}
+.meters .hint{font-size:12px;color:var(--ink3);line-height:1.8;margin:0 0 16px}
+.meter{margin-bottom:18px}
+.meter:last-child{margin-bottom:2px}
+.meter .lab{display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px}
+.meter .lab b{font-family:var(--serif);font-size:14.5px}
+.meter .lab span{color:var(--ink3);font-size:11.5px}
+.meter .lab span b{color:var(--wine);font-size:13px}
+.track{position:relative;height:8px;border-radius:99px;background:var(--paper2)}
+.track .fill{position:absolute;left:0;top:0;bottom:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--gold),var(--wine));transition:width .2s}
+.track .ref{position:absolute;top:-4px;width:2.5px;height:16px;background:var(--ink);border-radius:2px}
+.meter input[type=range]{width:100%;margin:10px 0 0;accent-color:var(--wine);height:28px}
+.meters .verdict{margin-top:14px;font-size:13px;line-height:1.85;color:var(--ink2);
+  border-top:1px dashed var(--line2);padding-top:14px}
+.meters .verdict b{color:var(--wine);font-family:var(--serif)}
+
+/* region etiquette */
+.region{margin:12px 20px 0;background:var(--card);border:1px solid var(--line);border-radius:16px;
+  padding:16px 18px;display:flex;gap:14px}
+.region .place{font-family:var(--serif);font-weight:900;font-size:16px;color:var(--wine);flex:none;width:58px;
+  border-right:1px solid var(--line);padding-right:12px;line-height:1.5}
+.region .place small{display:block;font-family:var(--sans);font-weight:500;font-size:10.5px;color:var(--ink3);margin-top:4px;letter-spacing:.06em}
+.region p{margin:0;font-size:13.5px;line-height:1.9;color:var(--ink2)}
+.region p b{color:var(--ink)}
+
+/* jiuzhi volumes */
+.vols{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px 20px 6px}
+.vol{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px 18px 16px;
+  text-align:left;position:relative;overflow:hidden;min-height:158px;display:flex;flex-direction:column}
+.vol:active{background:var(--paper)}
+.vol .big{position:absolute;right:-6px;bottom:-22px;font-family:var(--serif);font-weight:900;
+  font-size:92px;color:rgba(201,168,99,.16);line-height:1;pointer-events:none}
+.vol .no{font-size:11px;letter-spacing:.3em;color:var(--gold2);font-weight:700}
+.vol h3{font-family:var(--serif);font-weight:900;font-size:25px;margin:10px 0 6px;letter-spacing:.14em}
+.vol p{font-size:12.5px;line-height:1.8;color:var(--ink2);margin:0;flex:1}
+.vol .cnt{font-size:11px;color:var(--ink3);margin-top:12px}
+.vol .cnt b{color:var(--wine)}
+
+.entry{margin:12px 20px 0;background:var(--card);border:1px solid var(--line);border-radius:18px;
+  width:calc(100% - 40px);text-align:left;padding:18px;display:flex;gap:14px;align-items:flex-start}
+.entry:active{background:var(--paper)}
+.entry .idx{font-family:var(--serif);font-weight:900;color:var(--gold);font-size:17px;flex:none;width:26px;padding-top:2px}
+.entry h3{font-family:var(--serif);font-weight:700;font-size:16.5px;margin:0}
+.entry p{font-size:12.5px;line-height:1.8;color:var(--ink2);margin:6px 0 0}
+.entry .arr{color:var(--ink3);flex:none;padding-top:4px}
+
+/* retell card */
+.retell{margin:24px 20px 0;border-radius:22px;padding:24px 22px 20px;position:relative;overflow:hidden;
+  background:linear-gradient(150deg,#FFFDF8,#F6EEDC);border:1px solid var(--line2);
+  box-shadow:0 14px 34px rgba(122,43,43,.10)}
+.retell::before{content:"";position:absolute;inset:9px;border:1px solid rgba(201,168,99,.55);border-radius:16px;pointer-events:none}
+.retell .r-k{font-size:10.5px;letter-spacing:.34em;color:var(--gold2);font-weight:700}
+.retell .r-t{font-family:var(--serif);font-weight:900;font-size:21px;margin:10px 0 12px;letter-spacing:.03em}
+.retell .r-b{font-family:var(--serif);font-size:15.5px;line-height:2.05;color:#4A4034;margin:0}
+.retell .r-f{display:flex;justify-content:space-between;align-items:flex-end;margin-top:18px}
+.retell .r-f span{font-size:11px;color:var(--ink3);letter-spacing:.16em}
+.retell .seal{width:40px;height:40px;font-size:13px;line-height:1.25;padding:4px}
+
+/* journey */
+.journey{padding:18px 20px 6px;position:relative}
+.journey::before{content:"";position:absolute;left:47px;top:30px;bottom:30px;width:2px;
+  background:repeating-linear-gradient(var(--line2) 0 5px,transparent 5px 11px)}
+.stop{display:flex;gap:16px;position:relative;margin-bottom:12px}
+.stop .time{width:44px;flex:none;text-align:right;font-family:var(--serif);font-weight:900;
+  font-size:13.5px;color:var(--wine);padding-top:16px}
+.stop .dot{width:13px;height:13px;border-radius:50%;background:var(--paper);border:3px solid var(--gold);
+  flex:none;margin-top:17px;z-index:1}
+.stop.done .dot{background:var(--wine);border-color:var(--wine)}
+.stop .card{flex:1;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px 16px;text-align:left;min-width:0}
+.stop .card h3{font-family:var(--serif);font-size:16px;font-weight:700;margin:0;display:flex;justify-content:space-between;gap:8px}
+.stop .card h3 .st{font-family:var(--sans);font-size:11px;color:var(--ink3);font-weight:500;flex:none;padding-top:3px}
+.stop.done .card h3 .st{color:var(--wine);font-weight:700}
+.stop .card p{font-size:12.5px;line-height:1.85;color:var(--ink2);margin:7px 0 0;display:none}
+.stop.open .card p{display:block}
+.stop .card .act{margin-top:10px;display:none;gap:8px}
+.stop.open .card .act{display:flex}
+.stop .card .act button{font-size:12px;font-weight:700;border:1px solid var(--line2);border-radius:999px;
+  padding:7px 14px;background:var(--paper);min-height:34px}
+.stop .card .act button.primary{background:var(--wine);color:#FBF3E4;border-color:var(--wine)}
+
+/* events / districts */
+.event{margin:14px 20px 0;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;position:relative}
+.event.hot{border-color:rgba(122,43,43,.45);box-shadow:0 12px 30px rgba(122,43,43,.10)}
+.event .when{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.event .when .m{font-family:var(--serif);font-weight:900;color:var(--wine);font-size:15px}
+.event h3{font-family:var(--serif);font-weight:900;font-size:19px;margin:0 0 8px}
+.event p{font-size:13.5px;line-height:1.9;color:var(--ink2);margin:0}
+.event .where{margin-top:12px;font-size:12px;color:var(--ink3);display:flex;gap:6px;align-items:center}
+.filters{display:flex;flex-wrap:wrap;gap:8px;padding:16px 20px 4px}
+.spot{margin:12px 20px 0;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.spot .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.spot h3{font-family:var(--serif);font-weight:700;font-size:16.5px;margin:0}
+.spot .dist{font-size:11.5px;color:var(--wine);font-weight:700;letter-spacing:.08em}
+.spot p{font-size:13px;line-height:1.85;color:var(--ink2);margin:8px 0 0}
+.empty{text-align:center;color:var(--ink3);font-size:13px;padding:44px 30px;line-height:2}
+.empty b{font-family:var(--serif);color:var(--ink2);font-size:15px;display:block;margin-bottom:4px}
+
+/* profile */
+.profile-head{padding:26px 20px 0;display:flex;gap:16px;align-items:center}
+.profile-head .avatar{width:64px;height:64px;border-radius:20px;background:var(--wine);color:#F7EBD2;
+  display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:900;font-size:27px;flex:none;
+  box-shadow:0 10px 24px rgba(122,43,43,.28)}
+.profile-head h1{font-family:var(--serif);font-weight:900;font-size:22px;margin:0}
+.profile-head p{font-size:12.5px;color:var(--ink3);margin:5px 0 0;letter-spacing:.06em}
+.progress{margin:20px 20px 0;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+.progress h3{font-family:var(--serif);font-weight:900;font-size:16.5px;margin:0 0 4px}
+.progress .last{font-size:12.5px;color:var(--ink2);line-height:1.8}
+.progress .last button{color:var(--wine);font-weight:700;font-size:12.5px;padding:4px 2px;min-height:30px}
+.bar{height:8px;border-radius:99px;background:var(--paper2);margin:14px 0 8px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--wine));transition:width .4s}
+.progress .nums{display:flex;gap:18px;font-size:12px;color:var(--ink3)}
+.progress .nums b{color:var(--ink);font-family:var(--serif);font-size:15px}
+.menu{margin:16px 20px 0;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.menu button{width:100%;display:flex;align-items:center;gap:13px;padding:16px 18px;text-align:left;min-height:62px}
+.menu button+button{border-top:1px solid var(--line)}
+.menu button:active{background:var(--paper)}
+.menu .ic{width:38px;height:38px;flex:none;border-radius:12px;background:var(--paper2);
+  display:flex;align-items:center;justify-content:center;color:var(--wine)}
+.menu .ic svg{width:21px;height:21px}
+.menu .t{flex:1}
+.menu .t b{font-size:15px;display:block;font-weight:700}
+.menu .t span{font-size:11.5px;color:var(--ink3);display:block;margin-top:2px}
+.menu .cnt{font-family:var(--serif);font-weight:900;color:var(--gold2);font-size:16px}
+.menu .arr{color:var(--ink3)}
+.track-box{margin:16px 20px 30px;background:var(--card);border:1px dashed var(--line2);border-radius:18px;padding:18px}
+.track-box h4{font-family:var(--serif);font-size:14.5px;margin:0 0 4px}
+.track-box p{font-size:11.5px;color:var(--ink3);line-height:1.8;margin:0 0 12px}
+.track-box .row{display:flex;justify-content:space-between;font-size:12.5px;padding:6px 0;border-top:1px solid var(--line);color:var(--ink2)}
+.track-box .row b{color:var(--wine);font-family:var(--serif)}
+.track-box .clear{margin-top:12px;font-size:12px;color:var(--ink3);text-decoration:underline;padding:6px 2px;min-height:32px}
+.saved-item{margin:12px 20px 0;background:var(--card);border:1px solid var(--line);border-radius:16px;
+  width:calc(100% - 40px);text-align:left;padding:16px 18px;display:flex;gap:12px;align-items:center}
+.saved-item:active{background:var(--paper)}
+.saved-item .t{flex:1;min-width:0}
+.saved-item b{font-family:var(--serif);font-size:15.5px;display:block}
+.saved-item span{font-size:11.5px;color:var(--ink3);display:block;margin-top:3px}
+
+/* ---------- real imagery (restored) ---------- */
+.side .side-img{width:100%;height:168px;object-fit:cover;border-radius:16px;margin-top:18px;border:1px solid var(--line2)}
+.hero .hero-img{width:100%;height:336px;object-fit:cover;object-position:center 40%;display:block}
+.hero .scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(43,39,35,.52),rgba(43,39,35,0) 30%,rgba(245,241,234,0) 72%,rgba(245,241,234,.92));pointer-events:none}
+.hero .brand{color:#FBF3E4;text-shadow:0 1px 10px rgba(43,39,35,.55)}
+.hero .brand .en{color:#E4C98F}
+.hero .date{color:#F3E9D2}
+.hero .date b{color:#E4C98F}
+.hero-title{position:relative;z-index:2;margin:-44px 20px 0;background:var(--card);border:1px solid var(--line);
+  border-radius:20px;padding:18px 20px 16px;box-shadow:0 16px 36px rgba(51,46,41,.16)}
+.hero-title .h{text-shadow:none;font-size:29px}
+.hero-title .s{color:var(--ink2)}
+.hero-title .cap{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line2);font-size:11px;color:var(--ink3);letter-spacing:.1em;line-height:1.7}
+.ask .thumb{width:56px;height:56px;border-radius:14px;object-fit:cover;flex:none}
+.chuanshan .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 38%}
+.chuanshan .shade{position:absolute;inset:0;background:linear-gradient(100deg,rgba(43,39,35,.88) 30%,rgba(43,39,35,.55) 62%,rgba(43,39,35,.18));z-index:1}
+.king button{padding:0;overflow:hidden;align-items:stretch;gap:0;min-height:0;text-align:center}
+.king .ph{width:100%;height:66px;object-fit:cover;display:block}
+.king b{padding:9px 2px 0}
+.king span{padding:2px 2px 11px}
+.today .ph{width:100%;height:134px;object-fit:cover;display:block}
+.onboard .art{position:relative}
+.onboard{padding-bottom:calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.onboard .art img{width:100%;height:clamp(230px,40dvh,348px);object-fit:cover;border-radius:24px;border:1px solid var(--line2)}
+.onboard .art .cap{position:absolute;left:14px;bottom:14px;background:rgba(43,39,35,.74);color:#F7EBD2;
+  font-size:11.5px;letter-spacing:.12em;padding:7px 12px;border-radius:999px}
+.list-banner{margin:16px 20px 2px;border-radius:20px;overflow:hidden;position:relative;border:1px solid var(--line)}
+.list-banner img{width:100%;height:152px;object-fit:cover;display:block}
+.list-banner .cap{position:absolute;left:14px;bottom:12px;background:rgba(43,39,35,.72);color:#F7EBD2;
+  font-size:11.5px;letter-spacing:.12em;padding:6px 11px;border-radius:999px}
+.ji{flex-direction:column;padding:0;overflow:hidden;gap:0;align-items:stretch}
+.ji .cover{position:relative;display:block;width:100%}
+.ji .cover img{width:100%;height:160px;object-fit:cover;display:block}
+.ji .cover .badge{position:absolute;left:14px;bottom:12px;background:rgba(255,253,248,.94);color:var(--wine);
+  font-family:var(--serif);font-weight:900;font-size:13px;letter-spacing:.14em;padding:6px 12px;border-radius:999px}
+.ji .cover .badge small{color:var(--ink3);font-size:10px;letter-spacing:.2em;margin-left:5px}
+.ji .body{display:flex;gap:12px;align-items:flex-start;padding:16px 18px 18px;width:100%}
+.ji .body .main{flex:1;min-width:0}
+.vol{padding:0}
+.vol .cover{width:100%;height:94px;object-fit:cover;display:block}
+.vol .vin{padding:15px 18px 16px;position:relative;flex:1;display:flex;flex-direction:column}
+.entry .thumb{width:62px;height:62px;border-radius:14px;object-fit:cover;flex:none}
+.stop .card .ph{width:100%;height:104px;object-fit:cover;border-radius:12px;margin-bottom:12px;display:none}
+.stop.open .card .ph{display:block}
+.event{overflow:hidden}
+.event .ph{width:calc(100% + 40px);height:128px;object-fit:cover;display:block;margin:-20px -20px 16px}
+.spot{display:flex;gap:14px;align-items:flex-start}
+.spot .thumb{width:66px;height:66px;border-radius:14px;object-fit:cover;flex:none}
+.spot .main{flex:1;min-width:0}
+.mine-hero{position:relative}
+.mine-hero img{width:100%;height:158px;object-fit:cover;object-position:center 30%;display:block}
+.mine-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(43,39,35,.18),rgba(245,241,234,0) 55%,var(--paper))}
+.profile-head{margin-top:-34px;position:relative;z-index:2}
+.menu .ic img{width:38px;height:38px;border-radius:12px;object-fit:cover;display:block}
+.spec-img{margin:16px 20px 0;border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.spec-img img{width:100%;display:block}
+.spec-cap{margin:10px 22px 0;font-size:11.5px;color:var(--ink3);letter-spacing:.06em;line-height:1.8}
+.extract{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding:14px 20px 4px}
+.extract figure{margin:0}
+.extract img{width:100%;height:96px;object-fit:cover;border-radius:14px;border:1px solid var(--line)}
+.extract figcaption{font-size:11px;color:var(--ink2);text-align:center;margin-top:7px;line-height:1.6}
+.extract figcaption b{font-family:var(--serif);color:var(--ink);display:block;font-size:12.5px}
+.chuanshan .go{white-space:nowrap}.chuanshan .go svg{width:16px;height:16px;flex:none}
+.chuanshan .figure img{height:182px;width:auto;display:block;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35))}
+.onboard .art img.contain{object-fit:contain;background:#FCF4EE;padding:10px 0 0}
+.comment .who .avatar{background:#F3EAD3}
+.comment .who .avatar img{width:44px;height:44px;object-fit:cover}
+.extract img.pose{object-fit:contain;background:#FCF4EE;height:148px;padding-top:8px}
+/* ---------- discovery feed (刷到想去的) ---------- */
+.feed{columns:2;column-gap:12px;padding:2px 20px 2px}
+.fcard{break-inside:avoid;margin:0 0 12px;background:var(--card);border:1px solid var(--line);
+  border-radius:18px;overflow:hidden;cursor:pointer}
+.fcard:active{background:var(--paper)}
+.fcard img.cover{width:100%;display:block;object-fit:cover}
+.fcard img.r34{aspect-ratio:3/4}.fcard img.r45{aspect-ratio:4/5}
+.fcard img.r11{aspect-ratio:1/1}.fcard img.r43{aspect-ratio:4/3}
+.fcard .fb{padding:12px 11px 11px}
+.src{font-size:10.5px;letter-spacing:.14em;color:var(--gold2);font-weight:700}
+.fcard h3{font-family:var(--serif);font-weight:700;font-size:15.5px;line-height:1.45;margin:5px 0 0}
+.ftags,.tagsline{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.ftag{font-size:11px;color:var(--wine);background:rgba(122,43,43,.07);padding:3px 8px;
+  border-radius:999px;min-height:22px;line-height:1.5}
+button.ftag:active{background:rgba(122,43,43,.16)}
+.fcard .ff{display:flex;justify-content:space-between;align-items:center;margin-top:9px;min-height:32px}
+.readhint{font-size:11px;color:var(--ink3);letter-spacing:.1em}
+.readhint.on{color:var(--wine);font-weight:700}
+.feed-end{text-align:center;font-size:11.5px;color:var(--ink3);letter-spacing:.2em;padding:4px 0 2px}
+.favmini{display:inline-flex;align-items:center;gap:5px;color:var(--ink3);font-size:12.5px;
+  padding:6px 4px;min-height:32px;flex:none}
+.favmini svg{width:18px;height:18px}
+.favmini.on{color:var(--wine);font-weight:700}
+.favmini.on svg{fill:var(--wine)}
+.favbtn.wide{width:auto;padding:0 15px;gap:6px;font-size:13px;font-weight:700}
+.favbtn.on svg{fill:var(--wine)}
+@keyframes favpop{0%{transform:scale(1)}35%{transform:scale(1.45)}70%{transform:scale(.86)}100%{transform:scale(1)}}
+.favpop svg{animation:favpop .45s ease}
+@keyframes cntbump{0%{transform:translateY(0)}40%{transform:translateY(-3px)}100%{transform:translateY(0)}}
+.favpop .cnt{display:inline-block;animation:cntbump .4s ease}
+@media(prefers-reduced-motion:reduce){.favpop svg,.favpop .cnt{animation:none}}
+
+/* ---------- jiuzhi search + tags ---------- */
+.jz-tools{padding:16px 20px 0}
+.searchbox{display:flex;align-items:center;gap:9px;background:var(--card);
+  border:1px solid var(--line2);border-radius:999px;padding:0 8px 0 16px}
+.searchbox>svg{width:19px;height:19px;color:var(--ink3);flex:none}
+.searchbox input{flex:1;min-width:0;border:none;background:none;font:inherit;font-size:14.5px;
+  padding:13px 0;outline:none;color:var(--ink)}
+.searchbox .clr{color:var(--wine);font-size:12.5px;font-weight:700;padding:8px 10px;min-height:36px;flex:none}
+.tagrow{display:flex;flex-wrap:wrap;gap:8px;padding:13px 20px 2px}
+.tagrow .chip .n{opacity:.65;font-size:11px;margin-left:4px}
+.jz-meta{padding:14px 20px 0;font-size:12.5px;color:var(--ink3)}
+.jz-meta b{color:var(--wine)}
+.result{margin:12px 20px 0;background:var(--card);border:1px solid var(--line);border-radius:18px;
+  padding:16px;display:flex;gap:14px;align-items:flex-start;cursor:pointer}
+.result:active{background:var(--paper)}
+.result .thumb{width:62px;height:62px;border-radius:14px;object-fit:cover;flex:none}
+.result .main{flex:1;min-width:0}
+.result h3{font-family:var(--serif);font-weight:700;font-size:16.5px;margin:4px 0 0}
+.result p{font-size:12.5px;line-height:1.75;color:var(--ink2);margin:5px 0 0;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.result .favmini{align-self:center}
+
+/* ---------- hero carousel (可滚动头图) ---------- */
+.hero-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.hero-track::-webkit-scrollbar{display:none}
+.hero-slide{flex:0 0 100%;scroll-snap-align:start;position:relative;cursor:pointer}
+.hero-slide img{width:100%;height:336px;object-fit:cover;display:block}
+.hero-slide .cap{position:absolute;left:16px;bottom:58px;background:rgba(43,39,35,.74);color:#F7EBD2;
+  font-size:12px;letter-spacing:.1em;padding:7px 13px;border-radius:999px;z-index:3}
+.hero-slide .cap b{color:#E4C98F}
+.hero-dots{position:absolute;right:16px;bottom:62px;display:flex;gap:6px;z-index:3}
+.hero-dots i{width:6px;height:6px;border-radius:99px;background:rgba(251,243,228,.55);transition:.25s}
+.hero-dots i.on{width:18px;background:#E4C98F}
+.hero .brand{pointer-events:none;z-index:4}
+.hero .scrim{z-index:2}
+
+/* ---------- 文化宣传重点卡 ---------- */
+.focus-big{margin:0 20px;border-radius:20px;overflow:hidden;background:var(--card);
+  border:1px solid rgba(122,43,43,.35);box-shadow:0 14px 32px rgba(122,43,43,.12);cursor:pointer}
+.focus-big:active{background:var(--paper)}
+.focus-big .ph{position:relative}
+.focus-big .ph img{width:100%;height:178px;object-fit:cover;display:block}
+.focus-tag{position:absolute;left:14px;top:14px;background:var(--wine);color:#FBF3E4;font-size:11px;
+  font-weight:700;letter-spacing:.14em;padding:6px 12px;border-radius:999px}
+.focus-tag.gold{background:var(--gold2)}
+.focus-big .fb2{padding:16px 18px 17px}
+.focus-big h3{font-family:var(--serif);font-weight:900;font-size:21px;margin:0;letter-spacing:.03em}
+.focus-big h3 em{font-style:normal;color:var(--wine)}
+.focus-big p{font-size:13px;line-height:1.85;color:var(--ink2);margin:8px 0 0}
+.focus-big .meta{display:flex;justify-content:space-between;align-items:center;margin-top:12px;
+  font-size:11.5px;color:var(--ink3);letter-spacing:.06em}
+.focus-big .meta b{color:var(--wine)}
+.focus-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 20px 0}
+.focus-half{border-radius:18px;overflow:hidden;background:var(--card);border:1px solid var(--line);cursor:pointer}
+.focus-half:active{background:var(--paper)}
+.focus-half .ph{position:relative}
+.focus-half .ph img{width:100%;height:104px;object-fit:cover;display:block}
+.focus-half .focus-tag{left:10px;top:10px;padding:5px 10px;font-size:10.5px}
+.focus-half .fb2{padding:13px 14px 14px}
+.focus-half h3{font-family:var(--serif);font-weight:900;font-size:16.5px;margin:0;line-height:1.4}
+.focus-half p{font-size:12px;line-height:1.75;color:var(--ink2);margin:6px 0 0}
+.focus-half .meta{margin-top:9px;font-size:11px;color:var(--wine);font-weight:700}
+
+/* ---------- social: accounts / like / fav / comments ---------- */
+.avatar2{border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+  color:#FBF3E4;font-family:var(--serif);font-weight:900;overflow:hidden}
+.avatar2 img{width:100%;height:100%;object-fit:cover;display:block}
+.author{display:flex;align-items:center;gap:6px;min-width:0;flex:1}
+.author .nm{font-size:11px;color:var(--ink2);font-weight:500;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.socmini{display:inline-flex;align-items:center;gap:3px;color:var(--ink3);font-size:12px;
+  padding:6px 2px;min-height:32px;flex:none}
+.socmini svg{width:16px;height:16px}
+.socmini.on{color:var(--wine);font-weight:700}
+.socmini.on svg{fill:var(--wine)}
+.fcard .ff{gap:6px}
+.fcard{position:relative}
+.favoverlay{position:absolute;top:10px;right:10px;z-index:2;display:inline-flex;align-items:center;gap:4px;
+  background:rgba(255,253,248,.94);border:1px solid var(--line);border-radius:999px;
+  padding:6px 11px;min-height:34px;font-size:12px;color:var(--ink2);box-shadow:0 4px 14px rgba(51,46,41,.14)}
+.favoverlay svg{width:16px;height:16px}
+.favoverlay.on{color:var(--wine);font-weight:700}
+.favoverlay.on svg{fill:var(--wine)}
+.fcard .ff .soc{display:flex;align-items:center;flex:none}
+.author-row{display:flex;align-items:center;gap:11px;margin:16px 20px 0;padding:13px 16px;
+  background:var(--card);border:1px solid var(--line);border-radius:16px}
+.author-row .who2{flex:1;min-width:0}
+.author-row .who2 b{font-family:var(--serif);font-size:15px;display:block}
+.author-row .who2 span{font-size:11px;color:var(--ink3);letter-spacing:.06em}
+.followbtn{flex:none;border-radius:999px;font-size:12.5px;font-weight:700;padding:8px 16px;min-height:36px;
+  background:var(--wine);color:#FBF3E4}
+.followbtn.on{background:var(--paper2);color:var(--ink2)}
+.socbar{display:flex;gap:9px;padding:20px 20px 0}
+.socbtn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:999px;
+  border:1px solid var(--line2);background:var(--card);font-size:13.5px;font-weight:700;
+  padding:11px 6px;min-height:46px;color:var(--ink2)}
+.socbtn svg{width:19px;height:19px;flex:none}
+.socbtn.on{color:var(--wine);border-color:rgba(122,43,43,.45);background:rgba(122,43,43,.06)}
+.socbtn.on svg{fill:var(--wine)}
+.socbtn:active{background:var(--paper2)}
+.ji .socfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-top:12px;padding-top:11px;border-top:1px solid var(--line)}
+.ji .socfoot .soc{display:flex;align-items:center}
+.entry .socline{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px}
+.entry .socline .soc{display:flex;align-items:center}
+.result .soccol{display:flex;flex-direction:column;align-self:center}
+.comments{margin:26px 20px 0;background:var(--card);border:1px solid var(--line);
+  border-radius:20px;padding:18px 18px 16px}
+.comments h3{font-family:var(--serif);font-weight:900;font-size:16.5px;margin:0 0 4px}
+.comments h3 span{color:var(--wine)}
+.cmt{display:flex;gap:11px;padding:13px 0;border-bottom:1px solid var(--line)}
+.cmt:last-of-type{border-bottom:none}
+.cmt .cb{flex:1;min-width:0}
+.cmt .cb .cn{font-size:12.5px;font-weight:700;color:var(--ink2)}
+.cmt .cb .cn .mine-tag{color:var(--wine);font-size:10.5px;border:1px solid rgba(122,43,43,.4);
+  border-radius:4px;padding:1px 5px;margin-left:6px;letter-spacing:.08em}
+.cmt .cb p{font-size:14px;line-height:1.8;color:#453E36;margin:4px 0 0;word-break:break-word}
+.cmt .cb .ct{font-size:11px;color:var(--ink3);margin-top:5px;display:flex;gap:14px;align-items:center}
+.cmt .cb .ct button{font-size:11px;color:var(--ink3);padding:4px 2px;min-height:26px}
+.cmt-form{display:flex;gap:10px;align-items:center;margin-top:14px}
+.cmt-form input{flex:1;min-width:0;border:1px solid var(--line2);background:var(--paper);
+  border-radius:999px;font:inherit;font-size:14px;padding:11px 16px;outline:none;color:var(--ink)}
+.cmt-form input:focus{border-color:var(--gold)}
+.cmt-send{flex:none;background:var(--wine);color:#FBF3E4;font-weight:700;font-size:13.5px;
+  border-radius:999px;padding:11px 20px;min-height:44px}
+.cmt-send:active{background:var(--wine2)}
+.jz-focus{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px 20px 0}
+.jz-focus .focus-half .ph img{height:88px}
+</style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#7A2B2B"><link rel="apple-touch-icon" href="icon-192.png"></head>
+<body>
+<div class="stage">
+  <aside class="side" aria-hidden="true">
+    <div class="k">泸州酒文化宣传 APP</div>
+    <h1>泸香记</h1>
+    <div class="en">LU XIANG JI · DEMO 2.0</div>
+    <p>风过泸州带酒香。长、沱两江在城下交汇，一口窖从明万历酿到今天——这座城的故事，从一杯酒讲起。</p>
+    <div class="arch">
+      <b>首页</b>　三问 · 发现流 · 船山先生同游<br>
+      <b>知味</b>　五辑：史 / 香 / 艺 / 器 / 城<br>
+      <b>酒志</b>　六卷 · 搜索与标签聚合<br>
+      <b>我的</b>　读到哪儿了 · 收藏 · 转述卡
+    </div>
+    <img loading="lazy" decoding="async" class="side-img" src="assets/img01.jpg" alt="中国白酒博物馆效果图">
+    <div class="now" id="sideNow">当前位置：引导页</div>
+  </aside>
+
+  <div class="phone" id="phone">
+    <div class="statusbar"><span id="clock">9:41</span><span class="notch"></span>
+      <span class="icons">
+        <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1" opacity=".35"/></svg>
+        <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".5" y=".5" width="21" height="11" rx="3.5" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="15" height="8" rx="2" fill="currentColor"/><path d="M23.5 4v4a2.2 2.2 0 0 0 0-4Z" fill="currentColor" opacity=".4"/></svg>
+      </span>
+    </div>
+    <div class="topbar" id="topbar">
+      <button class="backbtn" id="backBtn" aria-label="返回">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <div class="crumb"><div class="path" id="crumbPath"></div><div class="ttl" id="crumbTitle"></div></div>
+    </div>
+    <main id="screen"></main>
+    <nav class="tabbar" id="tabbar"></nav>
+    <div class="toast" id="toast"></div>
+  </div>
+</div>
+<script>
+/* ================= icons (hand-drawn SVG, extracted from real objects) ================= */
+var INK="#332E29",WINE="#7A2B2B",GOLD="#C9A863";
+function svgIcon(inner,vb){return '<svg viewBox="'+(vb||"0 0 48 48")+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+inner+'</svg>'}
+/* 报恩白塔：七层密檐逐层收分 */
+function iconPagoda(filled){
+  var tiers="",y=40,w=15;
+  for(var i=0;i<6;i++){var ww=w-i*1.9,yy=y-i*5.4;
+    tiers+='<path d="M'+(24-ww)+' '+yy+' Q24 '+(yy-3.4)+' '+(24+ww)+' '+yy+' L'+(24+ww-2.6)+' '+(yy-2.2)+' L'+(24-ww+2.6)+' '+(yy-2.2)+' Z" '+(filled?'fill="currentColor" stroke="none"':'')+'/>';
+    tiers+='<path d="M'+(24-ww+3.4)+' '+(yy-2.2)+' L'+(24-ww+4.6)+' '+(yy-5.4)+' M'+(24+ww-3.4)+' '+(yy-2.2)+' L'+(24+ww-4.6)+' '+(yy-5.4)+'"/>';
+  }
+  return svgIcon(tiers+'<path d="M24 8.5 V4.5"/><circle cx="24" cy="3.6" r="1.5" fill="'+GOLD+'" stroke="none"/>'+
+    '<path d="M21.6 40 v-4.6 a2.4 2.4 0 0 1 4.8 0 V40" '+(filled?'stroke="#F5F1EA"':'')+'/>'+
+    '<path d="M10 43.5 q4.6-2.4 9.3 0 t9.4 0 t9.3 0" stroke="'+GOLD+'"/>');
+}
+/* 酒盏 */
+function iconCup(filled){
+  return svgIcon('<path d="M24 6 q3.4 3.6 0 7 q-3.4 3.4 0 7" stroke="'+GOLD+'"/>'+
+    '<path d="M11 21 h26 q-1.2 11.4-8.6 13.6 h-8.8 Q12.2 32.4 11 21Z" '+(filled?'fill="currentColor"':'')+'/>'+
+    '<path d="M11 21 q13 4.4 26 0" '+(filled?'stroke="#F5F1EA"':'')+'/>'+
+    '<path d="M18 39.5 h12 M24 34.6 v4.9"/><path d="M14 43.5 h20" stroke="'+GOLD+'"/>');
+}
+/* 线装书册 */
+function iconBook(filled){
+  return svgIcon('<rect x="13" y="7" width="23" height="34" rx="2.5" '+(filled?'fill="currentColor"':'')+'/>'+
+    '<path d="M19.5 7 v34" '+(filled?'stroke="#F5F1EA"':'')+'/>'+
+    '<circle cx="28" cy="20" r="5.4" '+(filled?'stroke="#F5F1EA"':'stroke="'+GOLD+'"')+'/>'+
+    '<path d="M25.6 20 h4.8 M28 17.6 v4.8" '+(filled?'stroke="#F5F1EA"':'stroke="'+GOLD+'"')+'/>'+
+    '<path d="M23 31.5 h9 M23 35.5 h9" '+(filled?'stroke="#F5F1EA"':'')+'/>');
+}
+/* 印章 */
+function iconSeal(filled){
+  return '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="10" y="8" width="28" height="32" rx="5" '+
+    (filled?'fill="currentColor"':'fill="none" stroke="currentColor" stroke-width="2"')+'/>'+
+    '<text x="24" y="32.5" text-anchor="middle" font-size="19" font-weight="900" '+
+    'font-family="\'Noto Serif SC\',serif" fill="'+(filled?"#F7EBD2":"currentColor")+'">泸</text>'+
+    '<circle cx="33.5" cy="35.5" r="1.8" fill="'+GOLD+'"/></svg>';
+}
+/* 明青铜麒麟温酒器：正面兽首 + 两侧圆鼓（照实物提取） */
+function iconQilin(){
+  return '<svg viewBox="0 0 64 64" fill="none" stroke="'+INK+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+
+  '<ellipse cx="11" cy="30" rx="8.5" ry="10.5" fill="rgba(122,43,43,.08)"/><ellipse cx="53" cy="30" rx="8.5" ry="10.5" fill="rgba(122,43,43,.08)"/>'+
+  '<path d="M3 25.5 q8 3 16 0 M45 25.5 q8 3 16 0" stroke="'+GOLD+'"/>'+
+  '<circle cx="7" cy="30" r="1.3" fill="'+GOLD+'" stroke="none"/><circle cx="15" cy="30" r="1.3" fill="'+GOLD+'" stroke="none"/>'+
+  '<circle cx="49" cy="30" r="1.3" fill="'+GOLD+'" stroke="none"/><circle cx="57" cy="30" r="1.3" fill="'+GOLD+'" stroke="none"/>'+
+  '<path d="M32 6 l2.6 6 h-5.2 Z" fill="'+GOLD+'" stroke="none"/>'+
+  '<path d="M21 15 q-4.5-2.5-6 2 q3.4 3.6 7 2.4 M43 15 q4.5-2.5 6 2 q-3.4 3.6-7 2.4"/>'+
+  '<path d="M21.5 13.5 q10.5-4.5 21 0 q2.6 12.5-1 21 q-9.5 4-19 0 q-3.6-8.5-1-21Z" fill="#FFFDF8"/>'+
+  '<path d="M24.5 19.5 q2.8-2 5.4 0 M34.1 19.5 q2.8-2 5.4 0" stroke="'+WINE+'"/>'+
+  '<circle cx="27.2" cy="23" r="2.1"/><circle cx="36.8" cy="23" r="2.1"/>'+
+  '<circle cx="27.2" cy="23" r=".8" fill="'+INK+'" stroke="none"/><circle cx="36.8" cy="23" r=".8" fill="'+INK+'" stroke="none"/>'+
+  '<path d="M29.4 27.6 q2.6-1.8 5.2 0 q-.6 2.8-2.6 2.8 q-2 0-2.6-2.8Z" fill="rgba(51,46,41,.12)"/>'+
+  '<path d="M24.6 33.6 q7.4 3.4 14.8 0"/><path d="M27 34.6 l1.2 3.4 1.6-3 M34.2 35 l1.6 3 1.2-3.4" fill="#FFFDF8"/>'+
+  '<path d="M24 40 v13 M40 40 v13"/><path d="M20.5 56.5 h7 M36.5 56.5 h7" stroke="'+WINE+'"/>'+
+  '<path d="M24 45.5 h-2.4 M40 45.5 h2.4" stroke="'+GOLD+'"/></svg>';
+}
+/* 老窖池：窖包阵列 + 尽头红门 */
+function iconJiaochi(){
+  var rows="";
+  var spec=[[52,7],[44,10.5],[35,14.5]];
+  for(var r=0;r<3;r++){var y=spec[r][0],h=spec[r][1];
+    rows+='<path d="M6 '+y+' q8 -'+h+' 16 0 M24 '+y+' q8 -'+h+' 16 0 M42 '+y+' q8 -'+h+' 16 0" '+
+      (r===2?'fill="rgba(201,168,99,.25)"':'')+'/>';
+  }
+  return '<svg viewBox="0 0 64 64" fill="none" stroke="'+INK+'" stroke-width="2" stroke-linecap="round" aria-hidden="true">'+
+  '<rect x="27.5" y="7" width="9" height="13" rx="1" fill="'+WINE+'" stroke="none"/>'+
+  '<path d="M14 20 V8 M50 20 V8" stroke="'+GOLD+'"/>'+rows+
+  '<path d="M4 57.5 h56" stroke="'+GOLD+'"/></svg>';
+}
+/* 长江渡船 */
+function iconBoat(){
+  return '<svg viewBox="0 0 64 64" fill="none" stroke="'+INK+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+
+  '<circle cx="49" cy="12" r="4.6" fill="'+GOLD+'" stroke="none" opacity=".85"/>'+
+  '<path d="M8 22 l7-9 6 7 5-6 6 8" stroke="rgba(51,46,41,.4)"/>'+
+  '<path d="M18 34 V24 h24 v10"/><path d="M15 24 q15-6.5 30 0" stroke="'+WINE+'"/>'+
+  '<path d="M23.5 34 v-6 M30 34 v-6 M36.5 34 v-6" stroke="'+GOLD+'"/>'+
+  '<path d="M42 24 v-9 l7 2.6 -7 2.6" fill="'+WINE+'" stroke="none"/>'+
+  '<path d="M8 38 h48 l-6.5 9.5 H17 Z" fill="rgba(122,43,43,.10)"/>'+
+  '<path d="M6 53.5 q6-3.4 12 0 t12 0 t12 0 t12 0" stroke="'+GOLD+'"/>'+
+  '<path d="M13 59 q6-3.4 12 0 t12 0 t12 0" stroke="rgba(201,168,99,.55)"/></svg>';
+}
+function iconPagodaKing(){
+  return '<svg viewBox="0 0 64 64" fill="none" stroke="'+INK+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+
+  '<path d="M32 5 v4"/><circle cx="32" cy="4" r="1.7" fill="'+GOLD+'" stroke="none"/>'+
+  '<path d="M24 15 q8-4 16 0 l-2.4-2.6 H26.4 Z M21.5 24 q10.5-4.6 21 0 l-2.8-3 H24.3 Z M19 33.5 q13-5.4 26 0 l-3.2-3.4 H22.2 Z M16.5 43.5 q15.5-6 31 0 l-3.6-3.8 H20.1 Z" fill="rgba(122,43,43,.07)"/>'+
+  '<path d="M27 15.5 L25.4 21 M37 15.5 L38.6 21 M24.6 24.5 L23 30 M39.4 24.5 L41 30 M22.2 34 L20.4 39.6 M41.8 34 L43.6 39.6 M19.8 44 L18.6 51 M44.2 44 L45.4 51"/>'+
+  '<path d="M29.4 51 v-5.4 a2.6 2.6 0 0 1 5.2 0 V51" fill="'+WINE+'" stroke="none"/>'+
+  '<path d="M10 56.5 q5.5-3 11 0 t11 0 t11 0 t11 0" stroke="'+GOLD+'"/></svg>';
+}
+/* small line icons */
+function iconSm(name){
+  var p={
+    route:'<circle cx="12" cy="19" r="2.6"/><circle cx="19" cy="5" r="2.6"/><path d="M12 16.4 V11 a3 3 0 0 1 3-3 h1.4" stroke-dasharray="3 3"/>',
+    cal:'<rect x="4" y="6" width="16" height="15" rx="2.5"/><path d="M4 10.5 h16 M8.5 3.5 V7 M15.5 3.5 V7"/><circle cx="12" cy="15.5" r="2.4" fill="currentColor" stroke="none"/>',
+    pin:'<path d="M12 21 s-6.5-5.6-6.5-10.4 a6.5 6.5 0 0 1 13 0 C18.5 15.4 12 21 12 21Z"/><circle cx="12" cy="10.5" r="2.4"/>',
+    heart:'<path d="M12 20 s-7.5-4.6-7.5-10 A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10 C19.5 15.4 12 20 12 20Z"/>',
+    card:'<rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M8.5 8.5 h7 M8.5 12 h7 M8.5 15.5 h4.5"/>',
+    bag:'<path d="M6 8 h12 l-1 12.5 H7 Z"/><path d="M9 10.5 V6.5 a3 3 0 0 1 6 0 v4"/>',
+    user:'<circle cx="12" cy="8.5" r="3.6"/><path d="M5 20 q1.4-5 7-5 t7 5"/>',
+    share:'<circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="M8.3 10.8 L15.2 6.8 M8.3 13.2 L15.2 17.2"/>',
+    copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15 V6 a2 2 0 0 1 2-2 h9"/>',
+    check:'<path d="M5 12.5 l4.5 4.5 L19 7.5"/>',
+    arr:'<path d="M9 5 l7 7-7 7"/>',
+    search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16 L20.5 20.5"/>',
+    star:'<path d="M12 3.8 l2.5 5.2 5.7.7-4.2 3.9 1.1 5.6L12 16.5l-5.1 2.7L8 13.6 3.8 9.7l5.7-.7Z"/>',
+    cmt:'<path d="M20 12.5 a7.5 6.8 0 0 1-11 6L4.5 20l1.6-3.9A7.5 6.8 0 1 1 20 12.5Z"/>',
+    ext:'<path d="M14 5 h5 v5 M19 5 L11.5 12.5 M19 14 v5 a1.5 1.5 0 0 1-1.5 1.5 h-11 A1.5 1.5 0 0 1 5 19 V8 a1.5 1.5 0 0 1 1.5-1.5 H11"/>'
+  };
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(p[name]||"")+'</svg>';
+}
+/* 船山先生定版形象：Q版三视图正面头像（发髻金簪 · 短须 · 酒红斗篷） */
+function chuanshanFigure(h){
+  return '<img loading="lazy" decoding="async" src="assets/img02.jpg" alt="船山先生" width="'+h+'" height="'+h+'">';
+}
+/* 标志：两江汇流金线 + 白塔 + 印 */
+function logoMark(size){
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 96 96" fill="none" aria-hidden="true">'+
+  '<rect x="4" y="4" width="88" height="88" rx="24" fill="'+WINE+'"/>'+
+  '<path d="M18 14 q16 22 26 34 q7 9 6 34" stroke="#F3E3BC" stroke-width="4.5" stroke-linecap="round"/>'+
+  '<path d="M44 14 q-6 20-2 32" stroke="'+GOLD+'" stroke-width="4.5" stroke-linecap="round"/>'+
+  '<path d="M63 82 v-7 M58.5 75 q4.5-2.6 9 0 M59.8 68.5 q3.2-2 6.4 0 M61 62.5 q2-1.4 4 0 M63 57 v3.4" stroke="#F7EBD2" stroke-width="2.6" stroke-linecap="round"/>'+
+  '<circle cx="63" cy="54.5" r="1.9" fill="'+GOLD+'"/></svg>';
+}
+</script>
+<script>
+/* ================= content data ================= */
+var ZHIWEI=[
+{id:"shi",no:"01",zi:"史",title:"这口窖怎么来的",
+ lead:"泸州的酒，先从一口窖讲起。它不在山上，不在江边，就在三星街的老作坊里，埋在地下，酿了四百多年。",
+ mins:"约 4 分钟",photo:"assets/img03.jpg",cap:"三星街老酒坊门面 · 红门、砖墙与酒旗",
+ body:[
+  ["明万历元年，1573 年","这一年，泸州人舒聚源在城南营沟头建起酿酒作坊，挖下第一批窖池。此后作坊几经易手，窖池却一直没有停过火——<b>连续使用至今四百余年</b>，是中国现存建造最早、保存最完整的原生古窖池群，1996 年列入全国重点文物保护单位。"],
+  ["窖泥是活的","浓香型白酒的香，不在酒里，在泥里。窖壁上的窖泥栖息着数以亿计的微生物，年复一年把粮食的香气「养」出来。窖龄越老，菌群越稳，酒越醇——这就是老窖池<b>不能搬、不能复制</b>的原因：搬走的是池子，搬不走的是四百年的时间。"],
+  ["一座城围着窖长大","明清两代，三星街一带酒坊林立，鼎盛时三十六家老作坊沿街排开。挑酒的、卖粮的、做陶坛的，都围着窖池讨生活。今天的泸州，街巷格局里还留着当年的走向。"]
+ ],
+ comment:"吾乡之酒，不贵在方子，贵在守。窖池四百年不曾断火，守窖的人换了一代又一代——这口窖，酿的是酒，存的是人心。"},
+{id:"xiang",no:"02",zi:"香",title:"一口酒的三段",
+ lead:"浓香型白酒讲究「窖香浓郁、绵甜甘冽」。但香不是一口闷出来的——闻、含、咽，三段各有各的风景。",
+ mins:"约 3 分钟 · 可动手调",photo:"assets/img04.jpg",cap:"夜色庭院 · 灯火围着一院酒香",
+ body:[
+  ["先别急着咽","品一口泸州酒，行家会分三段：先闻香气从哪里来，再让酒在舌面停一停，最后咽下去，等回甘从喉咙深处慢慢返上来。点开下面三段，跟着走一遍；再拖动量条，调出你记忆里的那一口。"]
+ ],
+ comment:"饮酒如读诗，急不得。闻是起句，含是承转，咽下之后那一口回甘，才是落款。"},
+{id:"yi",no:"03",zi:"艺",title:"酿酒的规矩",
+ lead:"酿酒有规矩，饮酒也有规矩。一头是窖池边传了几百年的手艺，一头是酒桌上各地不同的人情。",
+ mins:"约 5 分钟",photo:"assets/img05.jpg",cap:"1955 阶梯 · 人群拾级而上",
+ body:[
+  ["窖池边的三条规矩","<b>续糟配料</b>：每一轮发酵的糟醅不丢弃，拌入新粮再入窖，香气在循环里层层叠加。<b>混蒸混烧</b>：蒸粮与蒸酒在同一口甑里完成，粮香与酒香彼此成全。<b>量质摘酒</b>：出酒分段摘取，掐头去尾，只取中段精华——规矩的本质，是舍得。"],
+  ["酒桌上的规矩，各地不同","同样一杯酒，到了不同的地方，礼数就换了一套。下面四地，是中国人把「敬意」装进酒杯的四种方式。"]
+ ],
+ regions:[
+  ["四川","酒满敬人","斟酒要满，敬酒双手举杯、杯口略低于对方。泸州人敬酒不劝酒，话到、意到，量力而行是体面。"],
+  ["山东","主陪副陪","座次即礼数：主陪、副陪各守一端，鱼头对准贵客，「头三尾四」轮次分明，喝的是秩序。"],
+  ["内蒙古","哈达敬酒","敬酒人双手捧哈达与银碗，客人以无名指蘸酒弹向天、地、灶神——先敬天地，再饮人间。"],
+  ["江浙","小杯慢饮","杯小、量浅、菜精，讲究「留量」：杯中常有余地，如话留三分，酒意在绵长不在猛烈。"]
+ ],
+ comment:"规矩不是束缚，是分寸。酿酒者守分寸，酒才醇；饮酒者知分寸，情才长。"},
+{id:"qi",no:"04",zi:"器",title:"装酒的这些家伙",
+ lead:"酒无形，全靠器物给它形状。泸州博物馆里，站着一只明代的麒麟，背上驮着两口圆鼓——那是古人温酒的家伙。",
+ mins:"约 4 分钟",photo:"assets/img06.jpg",cap:"明青铜麒麟温酒器 · 泸州博物馆藏",
+ body:[
+  ["麒麟背上的两口鼓","这件<b>明代青铜麒麟温酒器</b>是泸州博物馆的镇馆之宝：麒麟昂首站立，独角、圆目、獠牙，背两侧各负一口圆鼓形酒樽。古人饮酒讲究温饮——樽中盛酒，下置炭火，麒麟的腹腔正是走烟散热的通道。瑞兽驮酒，既是器物，也是祈愿。"],
+  ["陶坛：酒的卧房","新酿的酒辛辣躁烈，要在陶坛里睡上几年。陶壁有细微气孔，酒在坛中缓慢呼吸，火气褪去，香气沉淀——所谓陈酿，就是让时间替你把酒「养」圆。"],
+  ["甑桶与天锅","蒸酒的甑桶上大下小，顶上扣着盛冷水的天锅：酒气上升，遇冷凝结成滴，顺着导管流出。几百年过去，原理没变，只是作坊换成了车间。"],
+  ["三座博物馆，各看一样","看酒器真身，去<b>泸州博物馆</b>，麒麟就站在那里；看窖池与酿造的现场，去已开放的<b>泸州老窖博物馆</b>；而<b>中国白酒博物馆</b>正在建设中——建成之后，中国白酒的来龙去脉，将在一座馆里一次讲清。一座看物，一座看窖，一座看全景。"]
+ ],
+ comment:"器物会说话。麒麟驮酒四百年，驮的不只是酒樽，是泸州人对一杯酒的郑重。"},
+{id:"cheng",no:"05",zi:"城",title:"酒城不只是酒",
+ lead:"长江与沱江在城下交汇，白塔立在江边，桂圆林在城南连成一片。酒是这座城的名片，但不是它的全部。",
+ mins:"约 4 分钟",photo:"assets/img07.jpg",cap:"报恩塔（白塔）· 南宋始建，立于江边",
+ body:[
+  ["两江交汇的城","泸州地处长江、沱江交汇处，自古是川南水运枢纽。粮从江上运来，酒从江上运走——<b>水路给了这座城酿酒的原料，也给了它卖酒的路</b>。站在东门口看两江汇流，一清一浊，泾渭分明，是泸州人从小看到大的风景。"],
+  ["白塔与老街","报恩塔始建于南宋，是江边最醒目的地标；塔下的三星街、大河街保留着明清街巷的肌理，老作坊、老茶馆、老面馆挤在一起。酒城的日常，就藏在这些街巷的烟火气里。"],
+  ["桂圆林与慢生活","城南张坝桂圆林有上万株百年桂圆树，夏日浓荫蔽日。泸州人的一天，可以从江边晨练开始，在桂圆林下喝茶结束——酒香之外，这座城还有果香和江风。"],
+  ["西南要会，酒要会","泸州自古被称作<b>「西南要会」</b>：长江与沱江在此交汇，川、滇、黔、渝的货物在此集散，盐、粮、酒从码头上船下船。今天，这份「要会」续写成了<b>「酒要会」</b>——每年三月中国国际酒业博览会在泸州开幕，世界酒业汇聚江边。从水运的集散地，到酒业的会客厅，泸州的枢纽地位，四百年没变过。"],
+  ["两座博物馆，一新一旧","<b>泸州老窖博物馆</b>已经开放，木格栅门面、红绸垂枝，进去看的是窖池与酿造的真身；<b>中国白酒博物馆</b>正在建设，2027 年愿景里，它将把中国白酒的文化全景一次呈现。先去老窖博物馆看现场，再等中国白酒博物馆开馆看全景——这是泸州接下来几年最值得期待的一条文化线。"]
+ ],
+ comment:"人说泸州是酒城，吾却爱它的江、它的塔、它的桂圆林。酒是名片，城才是正文。"}
+];
+
+var VOLS=[
+{id:"tian",no:"卷一",name:"天赐",desc:"两江、高粱与窖泥——酿酒之前，先有天时地利。",entries:[
+ {id:"t1",t:"两江交汇处",s:"长江与沱江在泸州城下相遇，一清一浊。",b:"站在东门口，脚下是两条江的汇合点。长江自西而来，沱江从北汇入，水色一清一浊，要并行很长一段才肯交融。泸州的城，就建在这道分界线上——粮船靠岸、酒坛上船，这座城的命运，从一开始就写在水里。",r:"泸州的城，建在两条江的相遇处。粮从江上来，酒从江上走，水给了这座城一切。"},
+ {id:"t2",t:"川南糯高粱",s:"支链淀粉含量高，是浓香型白酒的命根子。",b:"川南丘陵种出的糯高粱，颗粒小、皮薄、支链淀粉含量高，蒸煮后软糯不糊，正适合窖池里微生物的胃口。酿酒师傅说：酒好不好，三分看窖，七分看粮——粮，就是这片土地给的底气。",r:"一口好酒，三分看窖，七分看粮。川南的糯高粱，是这片土地先酿好的一半。"},
+ {id:"t3",t:"窖泥里的活物",s:"数以亿计的微生物，在窖壁上安了四百年的家。",b:"窖泥不是普通的泥。窖壁深处栖息着己酸菌、甲烷菌等庞大菌群，它们把粮食发酵出的酸，一点点转化成浓香型白酒标志性的窖香。窖龄越老，菌群越丰富——所谓老窖，就是一座微生物的城市。",r:"窖泥是活的。数以亿计的微生物在窖壁上安了家，一住四百年，酿出了窖香。"}]},
+{id:"yuan",no:"卷二",name:"源流",desc:"从一口窖到一座城，酒香的来路。",entries:[
+ {id:"y1",t:"1573，一口窖的生日",s:"明万历元年，舒聚源挖下第一批窖池。",b:"1573 年，明万历元年，泸州人舒聚源在营沟头建作坊、挖窖池。谁也没想到，这批窖池会连续使用四百多年，成为中国现存最早的原生古窖池群。一口窖的生日，后来成了整座酒城的生日。",r:"1573 年挖下的一口窖，四百年没断过火。一口窖的生日，成了整座酒城的生日。"},
+ {id:"y2",t:"三星街三十六坊",s:"明清两代，酒坊沿街排开，香飘半城。",b:"鼎盛时期的三星街，三十六家老酒坊沿街排开，甑桶的蒸汽从清晨升到黄昏。挑粮的、卖坛的、做曲的，整条街都围着酒转。今天走在三星街，老作坊的门楣还在，酒香也还在。",r:"三星街鼎盛时三十六家酒坊沿街排开，蒸汽从清晨升到黄昏，香飘半座城。"},
+ {id:"y3",t:"酒博会落户泸州",s:"每年三月，世界酒业在江边相聚。",b:"中国国际酒业博览会常年落户泸州，每年春季开幕。全球的酒商、酒庄、品酒师汇聚江边，一座因酒而生的城市，成了世界酒业的会客厅。老窖池旁谈新酒，是泸州独有的场面。",r:"每年三月，世界酒业在泸州江边相聚。老窖池旁谈新酒，是这座城独有的场面。"},
+ {id:"y4",t:"西南要会 · 酒要会",s:"从水运集散地，到世界酒业的会客厅。",b:"泸州自古有「西南要会」之称：长江、沱江在此交汇，川滇黔渝的货物在此集散，盐船、粮船、酒船在码头排成长队——「要会」，是要冲之地的都会。今天，这份枢纽地位续写成了「酒要会」：每年三月，中国国际酒业博览会在泸州开幕，全球酒商、酒庄与品酒师汇聚江边。从码头上集散货物，到会场里集散酒香，泸州始终是西南的那个「会」点。",r:"西南要会，酒要会。四百年前货物在泸州集散，今天世界酒业在泸州相聚——枢纽没变，只是换了货物。"}]},
+{id:"shi2",no:"卷三",name:"诗酒",desc:"船山先生的诗，与江边的酒。",entries:[
+ {id:"s1",t:"船山先生与酒",s:"张问陶，泸州人，清代性灵派诗人。",b:"张问陶号船山，泸州人，清代著名诗人，与袁枚、赵翼并称「乾隆三大家」。他作诗主张性灵，不拘格套；对家乡的酒，他同样率真——酒是助兴之物，更是照见性情的镜子。本应用的陪伴角色「船山先生」，正源于他。",r:"船山先生张问陶，泸州人，作诗讲性灵。酒于他，是助兴之物，更是照见性情的镜子。"},
+ {id:"s2",t:"「酒城」二字",s:"一座城把酒写进自己的名字里。",b:"中国以酒闻名的城市不少，但把「酒城」当作城市名片、写进日常称呼的，泸州是最当之无愧的一个。窖池在城里，酒坊在街上，酒香在风里——酒城二字，不是宣传语，是实景。",r:"酒城二字不是宣传语：窖池在城里，酒坊在街上，酒香在风里。"},
+ {id:"s3",t:"江边夜饮",s:"渡船归港，酒香与江风一起上岸。",b:"旧时酒船夜泊东门口，船工上岸，先在江边小馆温一壶酒。江风带着水汽，酒香混着菜香，一天的辛苦在杯中化开。今天的江边夜市，依然是泸州人下班后最自然的去处。",r:"酒船夜泊东门口，船工上岸温一壶酒。江风与酒香一起上岸，辛苦在杯中化开。"}]},
+{id:"ren",no:"卷四",name:"人文",desc:"酿酒的人、挑酒的人、守窖的人。",entries:[
+ {id:"r1",t:"酿酒师傅的一天",s:"凌晨起甑，靠鼻子判断每一甑的火候。",b:"酿酒师傅的一天从凌晨开始：起甑、摊晾、拌曲、入窖，每一步靠手感与嗅觉。酒好不好，仪器测得出数据，测不出「这一甑的香气对不对」。老师傅的鼻子，是窖池边最精密的仪器。",r:"酿酒师傅靠鼻子判断火候。仪器测得出数据，测不出这一甑的香气对不对。"},
+ {id:"r2",t:"挑酒的人",s:"一根扁担，两只酒篓，走遍川南山路。",b:"公路未通的年代，泸州的酒靠挑夫走出大山：一根扁担挑两只竹编酒篓，翻山越岭送往各地。酒篓内衬猪血石灰防渗，挑夫的脚步稳，酒才不会洒——一座酒城的版图，是挑夫用脚步量出来的。",r:"一根扁担，两只酒篓。酒城的版图，是挑夫用脚步一寸寸量出来的。"},
+ {id:"r3",t:"桂圆林下",s:"百年桂圆树下，泸州人的慢时光。",b:"张坝桂圆林上万株桂圆树，树龄多在百年以上。夏日里，泸州人在林下摆开茶桌，江风穿林而过。酒城不只有酒的热烈，也有桂圆林下的清凉——一张一弛，才是这座城的性情。",r:"酒城不只有酒的热烈。百年桂圆林下的一杯茶，是泸州人的一张一弛。"}]},
+{id:"gong",no:"卷五",name:"工艺",desc:"续糟、摘酒、陈酿——手艺里的分寸。",entries:[
+ {id:"g1",t:"续糟配料",s:"糟醅不丢弃，香气在循环里叠加。",b:"浓香型白酒采用续糟工艺：每轮发酵后的糟醅不丢弃，拌入新粮与酒曲，再次入窖。如此循环，糟醅里积累的香气物质层层叠加——一口酒的醇厚，是几十轮循环攒出来的。",r:"续糟配料，糟醅不丢弃。酒的醇厚，是几十轮循环一层层攒出来的。"},
+ {id:"g2",t:"量质摘酒",s:"掐头去尾，只取中段精华。",b:"蒸馏出酒时，酒头辛辣、酒尾寡淡，唯有中段香气最正。摘酒师傅守在流酒口，凭酒花大小与香气变化分段摘取。舍得掐头去尾，才有入口的绵甜——工艺的分寸，全在「舍」字。",r:"量质摘酒，掐头去尾。工艺的分寸全在一个舍字：舍得，才有绵甜。"},
+ {id:"g3",t:"陶坛陈酿",s:"新酒在陶坛里睡几年，火气自褪。",b:"新酿的酒要入陶坛陈放。陶壁微孔让酒缓慢呼吸，辛辣的醛类物质逐渐挥发，酯化反应让香气愈发圆润。几年之后开坛，酒已不是当初的酒——时间，是酿酒师傅最后一位同事。",r:"新酒入陶坛，睡上几年火气自褪。时间，是酿酒师傅最后一位同事。"}]},
+{id:"cheng2",no:"卷六",name:"城事",desc:"塔、渡口与老街——酒城的日常。",entries:[
+ {id:"c1",t:"报恩塔下",s:"南宋古塔，立在江边看八百年江水。",b:"报恩塔始建于南宋绍兴年间，七层密檐，通体白色，是泸州最醒目的城市地标。八百年来，塔下的人换了一代又一代，江水照旧东流。泸州人约见面，爱说「白塔下面见」——塔，是这座城的坐标原点。",r:"报恩塔立在江边八百年。泸州人约见面爱说白塔下面见——塔是这座城的坐标原点。"},
+ {id:"c2",t:"东门口渡口",s:"老城门、老渡口，酒船从这里出发。",b:"东门口是泸州老城的门户，也是长江边的老渡口。旧时酒船、盐船、粮船在此靠泊，码头工人的号子声与酒香一起飘。渡口今天仍有渡船往返两岸，载着上班的人和买菜的人，慢悠悠过江。",r:"东门口渡口，酒船从这里出发。今天渡船仍在，载着日常，慢悠悠过江。"},
+ {id:"c3",t:"大河街的清晨",s:"老街醒来，先是一碗面，再是一壶茶。",b:"大河街是泸州保存完好的明清老街之一。清晨六点，面馆先开门，茶馆随后支起桌子，老人们提着鸟笼慢慢走。酒城的一天，不是从酒开始的，是从一碗面、一壶茶开始的。",r:"酒城的一天不是从酒开始的，是从大河街的一碗面、一壶茶开始的。"},
+ {id:"c4",t:"中国白酒博物馆",s:"在建中 · 2027 愿景，中国白酒文化的新地标。",b:"中国白酒博物馆正在泸州建设中，本页图片为建筑效果图。建成之后，它将把中国白酒的起源、工艺、器物与礼仪集中呈现——不只讲泸州一地，而是讲清整个中国白酒的来龙去脉。它与 1573 国宝窖池群、三星街老酒坊、泸州老窖博物馆串成一条线：窖池看源头，老街看日常，老窖博物馆看真身，中国白酒博物馆看全景。2027 年愿景已立，开放时间以官方发布为准——先以效果图，先睹为快。",r:"中国白酒博物馆在建，2027 愿景。窖池看源头，老街看日常，新馆看全景——泸州的文化线，正在补上最后一块。"},
+ {id:"c5",t:"泸州老窖博物馆",s:"已开放 · 木格栅与红绸，看窖池真身。",b:"泸州老窖博物馆已经开放迎客：深色木格栅的门面，枝头垂着祈福的红绸，还没进门，酒城的仪式感先到了。馆内讲的是泸州老窖与 1573 国宝窖池群的故事——窖池怎么来的、酒是怎么酿的、四百年的菌群如何养出一口窖香。建议动线：先看国宝窖池群，再逛三星街老酒坊，最后进老窖博物馆把故事听完整。注意与在建的中国白酒博物馆区分：这一座，已经可以走进去了。",r:"泸州老窖博物馆已开放，红绸垂枝、木格栅门面。窖池看现场，博物馆听故事——这一座，现在就能走进去。"}]}
+];
+
+var JOURNEY=[
+ {time:"09:00",t:"1573 国宝窖池群",tag:"知味 · 史",note:"从一口窖开始认识泸州。站在窖池边，闻一闻窖泥的香气——那是四百年菌群的气息。建议停留 60 分钟，跟着讲解走完老作坊。"},
+ {time:"10:30",t:"三星街老酒坊",tag:"酒志 · 源流",note:"沿三星街慢慢走，老作坊门楣、酒旗、蒸汽。找一家老店，看师傅起甑，酒香最浓的时候是上午。"},
+ {time:"12:00",t:"江边午餐 · 泸州味道",tag:"城事",note:"黄粑、猪儿粑、白糕，再配一碗泸州燃面。江边小馆的窗外就是两江交汇，边吃边看渡船过江。"},
+ {time:"14:00",t:"泸州博物馆 · 麒麟温酒器",tag:"知味 · 器",note:"去泸州博物馆看明青铜麒麟温酒器真身：正面兽首、两侧圆鼓。看完再顺路去已开放的泸州老窖博物馆，把窖池的故事听完整。"},
+ {time:"16:30",t:"报恩塔 · 白塔",tag:"酒志 · 城事",note:"登塔远眺两江交汇。下午的光线最好，白塔在江边立了八百年，塔下的老街是泸州的日常。"},
+ {time:"19:00",t:"东门口夜渡",tag:"行深",note:"坐最后一班渡船过江，看两岸灯火在水里晃。风过泸州带酒香——这一天的最后一课，在江上。"}
+];
+
+var EVENTS=[
+ {m:"每年 3 月",t:"中国国际酒业博览会",hot:true,tag:"今日推荐",
+  b:"西南要会，酒要会。全球酒业在泸州江边相聚：名酒展览、封藏仪式、品酒大赛。老窖池旁谈新酒，是这座城市一年中最热闹的几天。四百年前货物在码头集散，今天酒香在会场集散——第一次来泸州选这个时间，等于把酒城的精华一次看完。",
+  w:"泸州国际会展中心 · 江阳区"},
+ {m:"2027 愿景",t:"中国白酒博物馆",tag:"文化地标 · 在建",
+  b:"中国白酒博物馆正在建设中（配图为效果图）。建成后，中国白酒的起源、工艺、器物与礼仪将集中呈现，与国宝窖池群、老窖博物馆串成完整的文化线。开放时间以官方发布为准，先收藏这一条，等开馆。",
+  w:"泸州 · 建设中"},
+ {m:"农历二月初二",t:"泸州老窖封藏大典",tag:"非遗仪式",
+  b:"龙抬头之日，酿酒师傅按古礼祭窖、封坛，新酿的酒入洞陈藏。仪式源于明清祭窖传统，是泸州酒文化最具仪式感的一幕。",
+  w:"1573 国宝窖池群 · 三星街"},
+ {m:"盛夏",t:"张坝桂圆文化旅游节",tag:"城南慢生活",
+  b:"百年桂圆林下摘果、品茶、听川剧。酒城的夏天不只有酒香，还有桂圆的清甜和江风的凉意。",
+  w:"张坝桂圆林 · 江阳区"},
+ {m:"春节期间",t:"泸州雨坛彩龙",tag:"国家级非遗",
+  b:"泸县雨坛彩龙舞动起来如云中游龙，龙身缀满彩灯，夜舞时流光溢彩，是川南春节最隆重的民俗表演。",
+  w:"泸县雨坛镇及市区巡游"}
+];
+
+var DISTRICTS=["全部","江阳区","龙马潭区","纳溪区","泸县","合江县","叙永县","古蔺县"];
+var SPOTS=[
+ {t:"1573 国宝窖池群",d:"江阳区",tag:"酒文化核心",b:"明万历元年至今连续使用的古窖池群，浓香型白酒的源头。来泸州的第一站。"},
+ {t:"报恩塔（白塔）",d:"江阳区",tag:"城市地标",b:"南宋始建的七层白塔，立于江边八百年，泸州人的坐标原点。"},
+ {t:"三星街 · 大河街",d:"江阳区",tag:"明清老街",b:"老酒坊与老茶馆并存的街巷肌理，酒城日常的现场。"},
+ {t:"张坝桂圆林",d:"江阳区",tag:"百年果林",b:"上万株百年桂圆树，夏日浓荫，城南的慢时光。"},
+ {t:"泸州酒业集中发展区",d:"龙马潭区",tag:"现代酒城",b:"现代白酒产业的集聚地，从老作坊到智能车间的对照面。"},
+ {t:"天仙硐",d:"纳溪区",tag:"丹霞溶洞",b:"丹霞地貌与溶洞相连，瀑布穿洞而过，纳溪的山水名片。"},
+ {t:"护国战争纪念馆",d:"纳溪区",tag:"红色记忆",b:"1916 年护国战争主战场纪念地，酒城之外的另一页历史。"},
+ {t:"龙脑桥",d:"泸县",tag:"明代石桥",b:"桥墩雕有龙、狮、象、麒麟，明代石刻的民间杰作。"},
+ {t:"宋代石刻博物馆",d:"泸县",tag:"石刻艺术",b:"泸县出土的宋代石刻群，武士、侍女、伎乐，刀工如生。"},
+ {t:"尧坝古镇",d:"合江县",tag:"川黔古道",b:"川黔古道上的千年古镇，青石板路与老茶馆，时光走得很慢。"},
+ {t:"春秋祠",d:"叙永县",tag:"会馆建筑",b:"清代湖广会馆，木雕石雕极尽精巧，川南会馆建筑的代表。"},
+ {t:"郎酒庄园",d:"古蔺县",tag:"酱香源头",b:"赤水河畔二郎镇，酱香型白酒的酿造地，与泸州浓香遥相呼应。"}
+];
+
+
+var VOL_COVER={tian:"assets/img08.jpg",yuan:"assets/img03.jpg",shi2:"assets/img09.jpg",
+ ren:"assets/img05.jpg",gong:"assets/img10.jpg",cheng2:"assets/img07.jpg"};
+var ENTRY_IMG={t1:"assets/img11.jpg",t2:"assets/img12.jpg",t3:"assets/img13.jpg",
+ y1:"assets/img10.jpg",y2:"assets/img14.jpg",y3:"assets/img15.jpg",y4:"assets/img08.jpg",
+ s1:"assets/img09.jpg",s2:"assets/img16.jpg",s3:"assets/img17.jpg",
+ r1:"assets/img05.jpg",r2:"assets/img18.jpg",r3:"assets/img19.jpg",
+ g1:"assets/img10.jpg",g2:"assets/img20.jpg",g3:"assets/img21.jpg",
+ c1:"assets/img07.jpg",c2:"assets/img22.jpg",c3:"assets/img23.jpg",
+ c4:"assets/img24.jpg",c5:"assets/img25.jpg"};
+var JOURNEY_IMG=["assets/img10.jpg","assets/img03.jpg","assets/img23.jpg",
+ "assets/img06.jpg","assets/img07.jpg","assets/img17.jpg"];
+var EVENT_IMG=["assets/img15.jpg","assets/img24.jpg","assets/img04.jpg",
+ "assets/img19.jpg","assets/img26.jpg"];
+var SPOT_IMG={"1573 国宝窖池群":"assets/img10.jpg","报恩塔（白塔）":"assets/img07.jpg",
+ "三星街 · 大河街":"assets/img14.jpg","张坝桂圆林":"assets/img19.jpg",
+ "泸州酒业集中发展区":"assets/img20.jpg","天仙硐":"assets/img17.jpg",
+ "护国战争纪念馆":"assets/img05.jpg","龙脑桥":"assets/img08.jpg",
+ "宋代石刻博物馆":"assets/img21.jpg","尧坝古镇":"assets/img03.jpg",
+ "春秋祠":"assets/img27.jpg","郎酒庄园":"assets/img12.jpg"};
+
+/* 标签体系：条目/辑共用，热门标签可点选聚合 */
+var TAGS={shi:["老窖池","1573"],xiang:["品鉴","窖香"],yi:["品鉴","酒桌规矩"],qi:["麒麟","温酒器"],cheng:["白塔","两江"],
+ t1:["两江"],t2:["糯高粱"],t3:["老窖池","窖泥"],y1:["老窖池","1573"],y2:["老窖池","三星街"],y3:["节事","酒博会"],
+ s1:["船山先生"],s2:["酒城"],s3:["江边夜饮","品鉴"],r1:["酿酒师傅"],r2:["挑酒人"],r3:["节事","桂圆林"],
+ g1:["老窖池","续糟"],g2:["品鉴","摘酒"],g3:["品鉴","陶坛"],c1:["白塔","报恩塔"],c2:["东门口","渡口"],c3:["大河街","老街"],
+ y4:["西南要会","酒要会","节事"],c4:["博物馆","中国白酒博物馆"],c5:["博物馆","老窖博物馆"]};
+var HOT_TAGS=["老窖池","白塔","品鉴","节事","麒麟","博物馆"];
+var BASE_FAV={shi:842,xiang:967,yi:613,qi:728,cheng:689,t1:654,t2:431,t3:587,y1:903,y2:512,y3:476,
+ s1:788,s2:445,s3:521,r1:498,r2:386,r3:564,g1:472,g2:618,g3:539,c1:861,c2:423,c3:597,
+ y4:734,c4:812,c5:689};
+var BASE_LIKE={shi:1204,xiang:1431,yi:876,qi:1058,cheng:992,t1:934,t2:612,t3:845,y1:1312,y2:743,y3:698,
+ s1:1126,s2:634,s3:758,r1:721,r2:543,r3:819,g1:688,g2:903,g3:774,c1:1245,c2:601,c3:866,
+ y4:1089,c4:1176,c5:964};
+/* 账号体系：每条内容有作者账号（头像 + 昵称），可关注 */
+var AUTHORS={shi:"窖池守夜人",xiang:"品酒小白日记",yi:"三星街街坊",qi:"泸香记官方",cheng:"白塔下长大",
+ t1:"江边散步的人",t2:"川南种粮人",t3:"窖池守夜人",y1:"泸香记官方",y2:"三星街街坊",y3:"酒博会志愿者",
+ y4:"泸香记官方",s1:"船山先生",s2:"江边散步的人",s3:"夜渡乘客",r1:"酿酒师傅老周",r2:"山路挑夫后人",
+ r3:"桂圆林茶客",g1:"酿酒师傅老周",g2:"品酒小白日记",g3:"窖池守夜人",c1:"白塔下长大",c2:"夜渡乘客",
+ c3:"大河街面馆",c4:"泸香记官方",c5:"泸香记官方"};
+var AUTHOR_SUB={"泸香记官方":"官方账号 · 酒城文化宣传","船山先生":"张问陶 · 陪伴角色",
+ "窖池守夜人":"本地创作者 · 守窖人","三星街街坊":"本地居民 · 老街日常","白塔下长大":"本地居民",
+ "江边散步的人":"本地创作者","品酒小白日记":"酒城创作者 · 品鉴记录","酿酒师傅老周":"酿酒师傅",
+ "酒博会志愿者":"节事记录者","桂圆林茶客":"本地居民 · 慢生活"};
+/* 评论区种子评论（演示账号），用户评论另存 localStorage */
+var CMT_POOL=[
+ ["江阳区小满","上次去现场看，比照片里震撼。建议上午去，光线最好。"],
+ ["慢慢走","写得很实在，没有那种宣传腔。收藏了，周末就去。"],
+ ["窖香爱好者","这一条讲透了，之前一直没搞懂，谢谢分享。"],
+ ["外地游客阿哲","下个月去泸州，正好按这个路线走一遍。"],
+ ["老泸州","本地人表示说得对，这就是我们从小看到大的样子。"],
+ ["一杯敬江风","转述卡带走了，晚上讲给朋友听。"],
+ ["三星街居民","就在我家附近，欢迎大家来，记得放轻脚步哦。"],
+ ["拍照的阿May","这个角度绝了，下次带相机去复刻一张。"]
+];
+/* 首页发现流：双列瀑布，刷到想去的再读进去（有限条目，不无限刷） */
+var FEED=[
+ {kind:"entry",vol:"yuan",id:"y2",ratio:"r34",img:"assets/img18.jpg"},
+ {kind:"ji",id:"qi",ratio:"r43",img:"assets/img28.jpg"},
+ {kind:"entry",vol:"shi2",id:"s3",ratio:"r45"},
+ {kind:"ji",id:"xiang",ratio:"r11",img:"assets/img13.jpg"},
+ {kind:"entry",vol:"shi2",id:"s1",ratio:"r34",img:"assets/img09.jpg"},
+ {kind:"entry",vol:"tian",id:"t1",ratio:"r43",img:"assets/img22.jpg"},
+ {kind:"entry",vol:"gong",id:"g2",ratio:"r45"},
+ {kind:"entry",vol:"yuan",id:"y4",ratio:"r11"},
+ {kind:"entry",vol:"ren",id:"r3",ratio:"r34"}
+];
+/* 首页头图轮播：横滑 + 指示点 + 自动轮播，点图进条目 */
+var HERO_SLIDES=[
+ {img:"assets/img25.jpg",cap:"<b>泸州老窖博物馆</b> · 已开放",go:"entry:cheng2:c5",alt:"泸州老窖博物馆门面实拍 · 红绸与木格栅"},
+ {img:"assets/img10.jpg",cap:"<b>1573 国宝窖池群</b> · 老窖池",go:"entry:yuan:y1",alt:"老窖池窖包阵列 · 光影洒落"},
+ {img:"assets/img06.jpg",cap:"<b>明青铜麒麟温酒器</b> · 镇馆之宝",go:"ji:qi",alt:"明青铜麒麟温酒器正面"},
+ {img:"assets/img07.jpg",cap:"<b>报恩塔</b> · 白塔立江边",go:"entry:cheng2:c1",alt:"报恩塔白塔全貌",pos:"center 28%"},
+ {img:"assets/img03.jpg",cap:"<b>三星街老酒坊</b> · 红门砖墙",go:"ji:shi",alt:"三星街老酒坊门面"},
+ {img:"assets/img24.jpg",cap:"<b>中国白酒博物馆</b> · 在建 · 效果图",go:"entry:cheng2:c4",alt:"中国白酒博物馆建筑效果图"}
+];
+
+var ONBOARD=[
+ {k:"泸 · 两江汇流",h:"两条江，<br>在一座城<em>相遇</em>",p:"长江与沱江在泸州城下交汇，一清一浊。粮从江上来，酒从江上走——这座城的故事，从水开始。",
+  art:'<img loading="lazy" decoding="async" src="assets/img11.jpg" alt="江畔片区鸟瞰 · 两江与城"><span class="cap">江畔片区 · 两江交汇</span>'},
+ {k:"香 · 窖香升腾",h:"一口窖，<br>酿了<em>四百年</em>",p:"1573 年挖下的窖池，至今没有断过火。窖泥里的微生物一代代繁衍，把粮食的香气，养成了泸州的味道。",
+  art:'<img loading="lazy" decoding="async" src="assets/img10.jpg" alt="1573 国宝窖池群 · 老窖池"><span class="cap">1573 国宝窖池群 · 老窖池</span>'},
+ {k:"记 · 典籍记录",h:"把酒城，<br><em>记</em>下来",p:"知味五辑，酒志六卷。读完带走一张转述卡，把泸州讲给下一个人听——记录，是为了传播。",
+  art:'<img loading="lazy" decoding="async" class="contain" src="assets/img09.jpg" alt="船山先生定版形象 · 正面全身"><span class="cap">船山先生 · 陪你记酒城</span>'}
+];
+</script>
+<script>
+/* ================= state + tracking (埋点) ================= */
+function load(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var track=load("lxj_track",{counts:{},log:[]});
+var favs=load("lxj_fav",[]);           /* [{kind:'ji'|'entry',id,title,sub}] */
+var cards=load("lxj_cards",[]);        /* retell cards taken away */
+var readState=load("lxj_read",{ji:[],entry:[],last:null});
+var journeyDone=load("lxj_journey",[]);
+var likes=load("lxj_likes",[]);        /* ["ji:shi","entry:y1"] */
+var myComments=load("lxj_comments",{});/* {id:[{text,t}]} 用户评论 */
+var follows=load("lxj_follows",[]);    /* [作者昵称] */
+function trackPage(name){
+  track.counts[name]=(track.counts[name]||0)+1;
+  track.log.push({p:name,t:Date.now()});
+  if(track.log.length>300)track.log=track.log.slice(-300);
+  save("lxj_track",track);
+}
+function isFav(kind,id){return favs.some(function(f){return f.kind===kind&&f.id===id})}
+function toggleFav(kind,id,title,sub){
+  if(isFav(kind,id)){favs=favs.filter(function(f){return !(f.kind===kind&&f.id===id)});toast("已取消收藏")}
+  else{favs.unshift({kind:kind,id:id,title:title,sub:sub});toast("已收藏 · 在「我的」里查看")}
+  save("lxj_fav",favs);
+}
+function fmtCount(n){return n>=1000?(n/1000).toFixed(1).replace(/\.0$/,"")+"k":String(n)}
+function favCount(kind,id){return fmtCount((BASE_FAV[id]||300)+(isFav(kind,id)?1:0))}
+function isLiked(kind,id){return likes.indexOf(kind+":"+id)>=0}
+function likeCount(kind,id){return fmtCount((BASE_LIKE[id]||400)+(isLiked(kind,id)?1:0))}
+function toggleLike(kind,id){
+  var k=kind+":"+id;
+  if(isLiked(kind,id))likes=likes.filter(function(x){return x!==k});
+  else likes.unshift(k);
+  save("lxj_likes",likes);
+}
+function seedComments(id){
+  var h=0;for(var i=0;i<id.length;i++)h+=id.charCodeAt(i)*(i+3);
+  var n=2+(h%2),out=[];
+  for(var j=0;j<n;j++){var c=CMT_POOL[(h+j*3)%CMT_POOL.length];
+    out.push({name:c[0],text:c[1],seed:true});}
+  return out;
+}
+function userComments(id){return myComments[id]||[]}
+function commentCount(id){return seedComments(id).length+userComments(id).length}
+function myCommentTotal(){
+  return Object.keys(myComments).reduce(function(a,k){return a+myComments[k].length},0);
+}
+function favMeta(kind,id){
+  if(kind==="ji"){var j=findJi(id);
+    return {title:"知味"+j.no+"辑 · "+j.zi+" "+j.title,sub:j.lead.slice(0,26)+"…"};}
+  for(var i=0;i<VOLS.length;i++){
+    var e=VOLS[i].entries.filter(function(x){return x.id===id})[0];
+    if(e)return {title:e.t,sub:"酒志"+VOLS[i].no+"「"+VOLS[i].name+"」"};
+  }
+  return {title:id,sub:""};
+}
+function markRead(kind,id,title){
+  var arr=kind==="ji"?readState.ji:readState.entry;
+  if(arr.indexOf(id)<0)arr.push(id);
+  readState.last={kind:kind,id:id,title:title};
+  save("lxj_read",readState);
+}
+
+/* ================= router: unique back path ================= */
+var screen=document.getElementById("screen"),topbar=document.getElementById("topbar"),
+    tabbar=document.getElementById("tabbar"),crumbPath=document.getElementById("crumbPath"),
+    crumbTitle=document.getElementById("crumbTitle"),sideNow=document.getElementById("sideNow");
+var stack=[]; /* [{page,arg,crumb,title,tab}] */
+var TABS=[
+ {id:"home",label:"首页",icon:function(on){return iconPagoda(on)}},
+ {id:"zhiwei",label:"知味",icon:function(on){return iconCup(on)}},
+ {id:"jiuzhi",label:"酒志",icon:function(on){return iconBook(on)}},
+ {id:"mine",label:"我的",icon:function(on){return iconSeal(on)}}
+];
+function toast(msg){
+  var t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show")},2200);
+}
+function renderTabs(active,hide){
+  tabbar.className="tabbar"+(hide?" hide":"");
+  tabbar.innerHTML=TABS.map(function(t){
+    return '<button class="tab'+(t.id===active?" on":"")+'" data-tab="'+t.id+'" aria-label="'+t.label+'">'+
+      t.icon(t.id===active)+"<span>"+t.label+"</span></button>";
+  }).join("");
+  Array.prototype.forEach.call(tabbar.querySelectorAll("[data-tab]"),function(b){
+    b.onclick=function(){goTab(b.getAttribute("data-tab"))};
+  });
+}
+function goTab(tab){
+  var root={home:"home",zhiwei:"zhiwei",jiuzhi:"jiuzhi",mine:"mine"}[tab];
+  stack=[{page:root,tab:tab}];
+  render();
+}
+function go(page,arg,crumb,title){
+  var cur=stack[stack.length-1];
+  stack.push({page:page,arg:arg,crumb:crumb,title:title,tab:cur?cur.tab:"home"});
+  render();
+}
+function back(){if(stack.length>1){stack.pop();render()}}
+document.getElementById("backBtn").onclick=back;
+
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
+function findJi(id){return ZHIWEI.filter(function(j){return j.id===id})[0]}
+function findVol(id){return VOLS.filter(function(v){return v.id===id})[0]}
+function findEntry(volId,entryId){
+  var v=findVol(volId);if(!v)return null;
+  var e=v.entries.filter(function(x){return x.id===entryId})[0];
+  return e?{vol:v,entry:e}:null;
+}
+var PAGE_NAMES={onboard:"引导页",home:"首页",zhiwei:"知味 · 五辑",ji:"知味阅读页",jiuzhi:"酒志 · 六卷",
+  vol:"酒志卷内",entry:"酒志条目页",mine:"我的",journey:"行深 · 今日旅程",events:"行深 · 节事",
+  districts:"行深 · 辖区筛选",saved:"我的 · 收藏",mycards:"我的 · 带走的",design:"我的 · 设计规范",
+  mycomments:"我的 · 评论"};
+
+var heroTimer=null,heroResume=null;
+function render(){
+  if(heroTimer){clearInterval(heroTimer);heroTimer=null}
+  if(heroResume){clearTimeout(heroResume);heroResume=null}
+  var cur=stack[stack.length-1];
+  var isRoot=stack.length===1;
+  var hideChrome=cur.page==="onboard";
+  topbar.className="topbar"+(!isRoot&&!hideChrome?" on":"");
+  if(!isRoot){crumbPath.innerHTML=cur.crumb||"";crumbTitle.textContent=cur.title||""}
+  renderTabs(cur.tab,hideChrome);
+  var html=VIEWS[cur.page](cur.arg);
+  screen.innerHTML='<div class="page">'+html+"</div>";
+  screen.scrollTop=0;
+  bind(cur);
+  var loc=cur.crumb?cur.crumb.replace(/<[^>]+>/g,"")+" / "+(cur.title||""):(PAGE_NAMES[cur.page]||cur.page);
+  if(sideNow)sideNow.textContent="当前位置："+loc;
+  trackPage(PAGE_NAMES[cur.page]||cur.page);
+}
+</script>
+<script>
+/* ================= views ================= */
+var onboardIdx=0;
+var jzQuery="",jzTag="";
+var AV_COLORS=["#7A2B2B","#A9884A","#4A5D4E","#3E4A5A","#6E4A5A","#8C5A34"];
+function avatarHTML(name,size){
+  size=size||22;
+  if(name==="船山先生")
+    return '<span class="avatar2" style="width:'+size+"px;height:"+size+'px"><img loading="lazy" decoding="async" src="assets/img02.jpg" alt="船山先生头像"></span>';
+  var h=0;for(var i=0;i<name.length;i++)h+=name.charCodeAt(i);
+  return '<span class="avatar2" style="width:'+size+"px;height:"+size+"px;font-size:"+
+    Math.round(size*.48)+"px;background:"+AV_COLORS[h%AV_COLORS.length]+'">'+esc(name[0])+"</span>";
+}
+function authorHTML(id){
+  var name=AUTHORS[id]||"泸香记官方";
+  return '<span class="author">'+avatarHTML(name,20)+'<span class="nm">'+esc(name)+"</span></span>";
+}
+function authorRowHTML(id){
+  var name=AUTHORS[id]||"泸香记官方";
+  var on=follows.indexOf(name)>=0;
+  return '<div class="author-row">'+avatarHTML(name,42)+
+    '<div class="who2"><b>'+esc(name)+"</b><span>"+esc(AUTHOR_SUB[name]||"酒城创作者")+"</span></div>"+
+    '<button class="followbtn'+(on?" on":"")+'" data-follow="'+esc(name)+'">'+(on?"已关注":"+ 关注")+"</button></div>";
+}
+function favBtnHTML(kind,id){
+  return '<button class="socmini favmini'+(isFav(kind,id)?" on":"")+'" data-favbtn="'+kind+":"+id+
+    '" aria-label="收藏">'+iconSm("star")+'<span class="cnt">'+favCount(kind,id)+"</span></button>";
+}
+function likeBtnHTML(kind,id){
+  return '<button class="socmini likemini'+(isLiked(kind,id)?" on":"")+'" data-likebtn="'+kind+":"+id+
+    '" aria-label="点赞">'+iconSm("heart")+'<span class="cnt">'+likeCount(kind,id)+"</span></button>";
+}
+function socBarHTML(kind,id,extra){
+  return '<div class="socbar">'+
+    '<button class="socbtn'+(isLiked(kind,id)?" on":"")+'" data-likebtn="'+kind+":"+id+'">'+
+      iconSm("heart")+'点赞 <span class="cnt">'+likeCount(kind,id)+"</span></button>"+
+    '<button class="socbtn'+(isFav(kind,id)?" on":"")+'" data-favbtn="'+kind+":"+id+'">'+
+      iconSm("star")+(isFav(kind,id)?"已收藏":"收藏")+' <span class="cnt">'+favCount(kind,id)+"</span></button>"+
+    '<button class="socbtn" data-gocmt>'+iconSm("cmt")+'评论 <span data-cmtcount>'+
+      commentCount(id)+"</span></button>"+(extra||"")+"</div>";
+}
+function commentsInnerHTML(kind,id){
+  var mine=userComments(id).map(function(c,i){
+    return '<div class="cmt">'+avatarHTML("酒城访客",34)+
+      '<div class="cb"><div class="cn">酒城访客<span class="mine-tag">我</span></div>'+
+      "<p>"+esc(c.text)+"</p>"+
+      '<div class="ct"><span>'+cmtTime(c.t)+'</span><button data-delcmt="'+id+":"+i+'">删除</button></div>'+
+      "</div></div>";
+  }).join("");
+  var seed=seedComments(id).map(function(c){
+    return '<div class="cmt">'+avatarHTML(c.name,34)+
+      '<div class="cb"><div class="cn">'+esc(c.name)+"</div><p>"+esc(c.text)+"</p></div></div>";
+  }).join("");
+  return "<h3>评论 <span>"+commentCount(id)+"</span></h3>"+mine+seed+
+    '<div class="cmt-form">'+avatarHTML("酒城访客",34)+
+    '<input id="cmtInput" type="text" maxlength="140" placeholder="说点什么…" aria-label="写评论">'+
+    '<button class="cmt-send" id="cmtSend" data-sendcmt="'+kind+":"+id+'">发送</button></div>';
+}
+function cmtTime(t){
+  if(!t)return "";
+  var d=new Date(t),now=new Date();
+  if(d.toDateString()===now.toDateString())
+    return "今天 "+d.getHours()+":"+(d.getMinutes()<10?"0":"")+d.getMinutes();
+  return (d.getMonth()+1)+"月"+d.getDate()+"日";
+}
+function commentsHTML(kind,id){
+  return '<section class="comments" id="commentsBox">'+commentsInnerHTML(kind,id)+"</section>";
+}
+function feedCardHTML(it){
+  var title,img,src,spec,read;
+  if(it.kind==="ji"){var j=findJi(it.id);title=j.zi+" · "+j.title;img=it.img||j.photo;
+    src="知味 "+j.no+" 辑";spec="ji:"+j.id;read=readState.ji.indexOf(j.id)>=0;}
+  else{var f=findEntry(it.vol,it.id);title=f.entry.t;img=it.img||ENTRY_IMG[it.id];
+    src="酒志"+f.vol.no+"「"+f.vol.name+"」";spec="entry:"+it.vol+":"+it.id;
+    read=readState.entry.indexOf(it.id)>=0;}
+  var tags=(TAGS[it.id]||[]).map(function(t){
+    return HOT_TAGS.indexOf(t)>=0
+      ? '<button class="ftag" data-taggo="'+t+'">#'+t+"</button>"
+      : '<span class="ftag">#'+t+"</span>";
+  }).join("");
+  return '<article class="fcard" data-go="'+spec+'" tabindex="0" role="button" aria-label="'+esc(title)+'">'+
+    '<img loading="lazy" decoding="async" class="cover '+it.ratio+'" src="'+img+'" alt="'+esc(title)+' 配图">'+
+    '<button class="favoverlay'+(isFav(it.kind,it.id)?" on":"")+'" data-favbtn="'+it.kind+":"+it.id+
+      '" aria-label="收藏">'+iconSm("star")+'<span class="cnt">'+favCount(it.kind,it.id)+"</span></button>"+
+    '<div class="fb"><div class="src">'+src+(read?' · <span class="readhint on">已读</span>':"")+
+    "</div><h3>"+esc(title)+"</h3>"+
+    '<div class="ftags">'+tags+"</div>"+
+    '<div class="ff">'+authorHTML(it.id)+
+    '<span class="soc">'+likeBtnHTML(it.kind,it.id)+
+    "</span></div></div></article>";
+}
+function jzItems(){
+  var items=[];
+  ZHIWEI.forEach(function(j){items.push({kind:"ji",id:j.id,spec:"ji:"+j.id,
+    title:j.zi+" · "+j.title,sub:j.lead,img:j.photo,src:"知味 "+j.no+" 辑",tags:TAGS[j.id]||[],
+    hay:j.zi+j.title+j.lead+j.body.map(function(s){return s[0]+s[1]}).join("")+j.comment+(TAGS[j.id]||[]).join(" ")})});
+  VOLS.forEach(function(v){v.entries.forEach(function(e){items.push({kind:"entry",id:e.id,
+    spec:"entry:"+v.id+":"+e.id,title:e.t,sub:e.s,img:ENTRY_IMG[e.id],
+    src:"酒志"+v.no+"「"+v.name+"」",tags:TAGS[e.id]||[],
+    hay:e.t+e.s+e.b+v.name+(TAGS[e.id]||[]).join(" ")})})});
+  return items;
+}
+function tagCount(t){return jzItems().filter(function(it){return it.tags.indexOf(t)>=0}).length}
+function jzResultsHTML(){
+  if(!jzQuery&&!jzTag){
+    return '<div class="jz-focus">'+
+      '<article class="focus-half" data-go="entry:cheng2:c4" tabindex="0" role="button" aria-label="中国白酒博物馆">'+
+        '<div class="ph"><img loading="lazy" decoding="async" src="assets/img01.jpg" alt="中国白酒博物馆效果图 · 正面">'+
+        '<span class="focus-tag">文化地标 · 在建</span></div>'+
+        '<div class="fb2"><h3>中国白酒博物馆</h3><p>2027 愿景 · 效果图先睹为快</p>'+
+        '<div class="meta">重点条目 ›</div></div></article>'+
+      '<article class="focus-half" data-go="entry:yuan:y4" tabindex="0" role="button" aria-label="西南要会 · 酒要会">'+
+        '<div class="ph"><img loading="lazy" decoding="async" src="assets/img11.jpg" alt="两江交汇与酒城片区鸟瞰">'+
+        '<span class="focus-tag gold">西南要会</span></div>'+
+        '<div class="fb2"><h3>西南要会 · 酒要会</h3><p>从水运集散地到酒业会客厅</p>'+
+        '<div class="meta">重点条目 ›</div></div></article>'+
+      "</div>"+
+      '<div class="vols">'+VOLS.map(function(v){
+      var done=v.entries.filter(function(e){return readState.entry.indexOf(e.id)>=0}).length;
+      return '<button class="vol" data-go="vol:'+v.id+'">'+
+        '<img loading="lazy" decoding="async" class="cover" src="'+VOL_COVER[v.id]+'" alt="酒志'+v.no+" "+v.name+' 配图">'+
+        '<span class="vin"><span class="big">'+v.name[0]+"</span>"+
+        '<span class="no">'+v.no+"</span><h3>"+v.name+"</h3><p>"+v.desc+"</p>"+
+        '<span class="cnt"><b>'+v.entries.length+"</b> 条"+(done?" · 已读 "+done:"")+"</span></span></button>";
+    }).join("")+"</div>"+'<div style="height:30px"></div>';
+  }
+  var q=jzQuery.toLowerCase();
+  var list=jzItems().filter(function(it){
+    return (!jzTag||it.tags.indexOf(jzTag)>=0)&&(!q||it.hay.toLowerCase().indexOf(q)>=0);
+  });
+  var meta='<div class="jz-meta">找到 <b>'+list.length+"</b> 条"+
+    (jzTag?' · 标签 <b>#'+jzTag+"</b>":"")+
+    (jzQuery?' · 关键词 <b>「'+esc(jzQuery)+"」</b>":"")+"</div>";
+  if(!list.length)return meta+'<div class="empty"><b>没找到这一条</b>换个关键词，或清掉标签看看全部。<br>'+
+    '<button class="btn btn-line" data-jzclear style="margin-top:14px">清除搜索与标签</button></div>';
+  return meta+list.map(function(it){
+    return '<div class="result" data-go="'+it.spec+'" tabindex="0" role="button" aria-label="'+esc(it.title)+'">'+
+      '<img loading="lazy" decoding="async" class="thumb" src="'+it.img+'" alt="'+esc(it.title)+' 配图">'+
+      '<div class="main"><div class="src">'+it.src+"</div><h3>"+esc(it.title)+"</h3><p>"+esc(it.sub)+"</p>"+
+      '<div class="tagsline">'+it.tags.map(function(t){return '<span class="ftag">#'+t+"</span>"}).join("")+
+      '</div><div style="margin-top:8px">'+authorHTML(it.id)+"</div></div>"+
+      '<div class="soccol">'+likeBtnHTML(it.kind,it.id)+favBtnHTML(it.kind,it.id)+"</div></div>";
+  }).join("")+'<div style="height:30px"></div>';
+}
+function heroSVG(){
+  return '<svg viewBox="0 0 402 318" aria-hidden="true">'+
+  '<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7F0DF"/><stop offset="1" stop-color="#F1E6CE"/></linearGradient>'+
+  '<linearGradient id="riv" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C9A863"/><stop offset="1" stop-color="#7A2B2B"/></linearGradient></defs>'+
+  '<rect width="402" height="318" fill="url(#sky)"/>'+
+  '<circle cx="330" cy="58" r="26" fill="#E4C98F" opacity=".55"/><circle cx="330" cy="58" r="17" fill="#D9B878" opacity=".7"/>'+
+  '<path d="M0 150 Q70 96 140 132 T402 118 V318 H0 Z" fill="#D8C9A8" opacity=".5"/>'+
+  '<path d="M0 188 Q90 140 190 172 T402 160 V318 H0 Z" fill="#C4B28C" opacity=".45"/>'+
+  /* distant roofs */
+  '<g fill="#8A7A5E" opacity=".55"><path d="M18 196 l16-10 16 10 v12 H18Z"/><path d="M58 202 l13-8 13 8 v10 H58Z"/><path d="M96 198 l15-9 15 9 v11 H96Z"/></g>'+
+  /* pagoda on right bank */
+  '<g stroke="#4A4034" stroke-width="2.4" fill="#FBF6E9" stroke-linejoin="round">'+
+  '<path d="M292 238 q26-11 52 0 l-6-7 h-40Z"/><path d="M296 214 q22-9.5 44 0 l-5.4-6.4 h-33.2Z"/>'+
+  '<path d="M300 192 q18-8 36 0 l-4.8-5.8 h-26.4Z"/><path d="M304 172 q14-6.6 28 0 l-4.2-5.2 h-19.6Z"/>'+
+  '<path d="M308 154 q10-5.4 20 0 l-3.6-4.6 h-12.8Z"/><path d="M312 138 q6-4.2 12 0 l-3-4 h-6Z"/></g>'+
+  '<path d="M318 128 v-12" stroke="#4A4034" stroke-width="2.4" stroke-linecap="round"/><circle cx="318" cy="112" r="3.4" fill="'+WINE+'"/>'+
+  '<path d="M312 238 v-13 a6 6 0 0 1 12 0 v13" fill="'+WINE+'"/>'+
+  '<path d="M306 231 V220 M330 231 V220 M308.5 207 V198 M327.5 207 V198 M311 186 V178 M325 186 V178 M313.5 166 V159 M322.5 166 V159" stroke="#4A4034" stroke-width="2"/>'+
+  /* two rivers converging: gold lines */
+  '<path d="M-6 252 Q120 226 196 258 Q300 300 408 288" fill="none" stroke="url(#riv)" stroke-width="5" stroke-linecap="round"/>'+
+  '<path d="M196 258 Q226 216 268 200" fill="none" stroke="'+GOLD+'" stroke-width="4" stroke-linecap="round" opacity=".8"/>'+
+  '<path d="M-6 276 Q130 252 210 282 Q310 318 408 308" fill="none" stroke="'+GOLD+'" stroke-width="3" stroke-linecap="round" opacity=".55"/>'+
+  '<path d="M-6 300 Q150 280 240 304" fill="none" stroke="'+GOLD+'" stroke-width="2.4" stroke-linecap="round" opacity=".35"/>'+
+  /* boat */
+  '<g transform="translate(86,4)"><path d="M96 258 h44 l-7 10 H106Z" fill="'+WINE+'"/><path d="M106 258 v-9 h24 v9" fill="#FBF6E9" stroke="#4A4034" stroke-width="2"/><path d="M103 249 q15-6 30 0" fill="none" stroke="'+INK+'" stroke-width="2.4" stroke-linecap="round"/></g>'+
+  /* birds */
+  '<path d="M150 58 q6-6 12 0 q6-6 12 0 M196 42 q5-5 10 0 q5-5 10 0" fill="none" stroke="#8A7A5E" stroke-width="2" stroke-linecap="round"/>'+
+  '</svg>';
+}
+
+var VIEWS={
+onboard:function(){
+  var o=ONBOARD[onboardIdx],last=onboardIdx===ONBOARD.length-1;
+  return '<div class="onboard">'+
+    '<button class="skip" data-act="skip">'+(last?"":"跳过")+"</button>"+
+    '<div class="art">'+o.art+"</div>"+
+    '<div class="eyebrow">'+o.k+"</div>"+
+    "<h2>"+o.h+"</h2><p>"+o.p+"</p>"+
+    '<div class="dots">'+ONBOARD.map(function(_,i){return '<i class="'+(i===onboardIdx?"on":"")+'"></i>'}).join("")+"</div>"+
+    '<button class="btn btn-wine cta" data-act="next">'+(last?"开始读泸州":"下一页")+"</button>"+
+    (last?'<button class="skip" data-act="skip" style="align-self:center;margin-top:10px">已有帐号？直接进入</button>':"")+
+  "</div>";
+},
+
+home:function(){
+  return '<section class="hero"><div class="hero-track" id="heroTrack">'+
+    HERO_SLIDES.map(function(sl){
+      return '<div class="hero-slide" data-go="'+sl.go+'" role="button" tabindex="0" aria-label="'+esc(sl.alt)+'">'+
+        '<img loading="lazy" decoding="async" src="'+sl.img+'" alt="'+esc(sl.alt)+'"'+(sl.pos?' style="object-position:'+sl.pos+'"':"")+">"+
+        '<span class="cap">'+sl.cap+"</span></div>";
+    }).join("")+"</div>"+
+    '<div class="scrim"></div>'+
+    '<div class="hero-dots" id="heroDots">'+HERO_SLIDES.map(function(_,i){
+      return '<i class="'+(i===0?"on":"")+'"></i>'}).join("")+"</div>"+
+    '<div class="brand"><div><div class="name">泸香记</div><div class="en">LU XIANG JI</div></div>'+
+    '<div class="date"><b>酒城泸州</b><br>长 · 沱两江交汇</div></div></section>'+
+    '<div class="hero-title"><div class="h">风过泸州<em>带酒香</em></div>'+
+    '<div class="s">一口窖 · 一座城 · 一杯酒</div>'+
+    '<div class="cap">头图可左右滑动，点图进条目 —— 与船山先生同游酒城，点开下方三问开始读。</div></div>'+
+
+    '<div class="sec-head wrap"><h2>先问三个问题</h2><span class="sub">三问入口</span></div>'+
+    '<div class="ask">'+
+      '<button data-go="ji:cheng"><span class="no">壹</span><span class="q"><b>这座城为什么是这样？</b><span>两江交汇，酒坊沿街——城与酒如何互生</span></span><img loading="lazy" decoding="async" class="thumb" src="assets/img16.jpg" alt="酒城片区鸟瞰"></button>'+
+      '<button data-go="ji:xiang"><span class="no">贰</span><span class="q"><b>哪一口最像泸州？</b><span>闻、含、咽三段，调出你记忆里的味道</span></span><img loading="lazy" decoding="async" class="thumb" src="assets/img04.jpg" alt="夜色庭院灯火"></button>'+
+      '<button data-go="events"><span class="no">叁</span><span class="q"><b>什么时候来最合适？</b><span>酒博会、封藏大典、桂圆节——按节气选日子</span></span><img loading="lazy" decoding="async" class="thumb" src="assets/img26.jpg" alt="酒城节事夜色"></button>'+
+    "</div>"+
+
+    '<div class="sec-head wrap"><h2>本期重点</h2><span class="sub">文化宣传</span></div>'+
+    '<article class="focus-big" data-go="entry:cheng2:c4" tabindex="0" role="button" aria-label="中国白酒博物馆">'+
+      '<div class="ph"><img loading="lazy" decoding="async" src="assets/img27.jpg" alt="中国白酒博物馆建筑效果图 · 林下大屋顶">'+
+      '<span class="focus-tag">文化地标 · 在建</span></div>'+
+      '<div class="fb2"><h3>中国白酒博物馆 · <em>2027 愿景</em></h3>'+
+      "<p>中国白酒的起源、工艺、器物与礼仪，将在一座馆里一次讲清。与国宝窖池群、老窖博物馆串成完整的文化线——配图为效果图，先睹为快。</p>"+
+      '<div class="meta"><span>'+authorHTML("c4")+'</span><b>重点条目 ›</b></div></div></article>'+
+    '<div class="focus-row">'+
+      '<article class="focus-half" data-go="entry:cheng2:c5" tabindex="0" role="button" aria-label="泸州老窖博物馆">'+
+        '<div class="ph"><img loading="lazy" decoding="async" src="assets/img25.jpg" alt="泸州老窖博物馆门面实拍">'+
+        '<span class="focus-tag gold">已开放</span></div>'+
+        '<div class="fb2"><h3>泸州老窖博物馆</h3><p>红绸垂枝、木格栅门面，看窖池与酿造的真身。</p>'+
+        '<div class="meta">现在就能去 ›</div></div></article>'+
+      '<article class="focus-half" data-go="entry:yuan:y4" tabindex="0" role="button" aria-label="西南要会 · 酒要会">'+
+        '<div class="ph"><img loading="lazy" decoding="async" src="assets/img11.jpg" alt="两江交汇与酒城片区鸟瞰">'+
+        '<span class="focus-tag gold">西南要会</span></div>'+
+        '<div class="fb2"><h3>西南要会 · 酒要会</h3><p>四百年前货物在码头集散，今天世界酒业在江边相聚。</p>'+
+        '<div class="meta">叙述宣传 ›</div></div></article>'+
+    "</div>"+
+
+    '<div class="sec-head wrap"><h2>发现酒城</h2><button class="more" data-go="jiuzhi-root">全部条目 ›</button></div>'+
+    '<div class="feed">'+FEED.map(feedCardHTML).join("")+"</div>"+
+    '<div class="feed-end">— 就这些，读完去酒志里查 —</div>'+
+
+    '<a class="chuanshan" href="https://abelwybie.github.io/luxiangji/" target="_blank" rel="noopener">'+
+      '<img loading="lazy" decoding="async" class="bg" src="assets/img21.jpg" alt="博物馆庭院 · 树影与水面">'+
+      '<div class="shade"></div>'+
+      '<div class="in"><div class="eyebrow">陪伴角色</div><h3>船山先生同游</h3>'+
+      "<p>清代诗人张问陶陪你走一遍酒城：窖池、三星街、江边——边走边聊，边聊边记。</p>"+
+      '<span class="go">与先生同游 '+iconSm("ext")+'</span></div>'+
+      '<div class="figure"><img loading="lazy" decoding="async" src="assets/img29.jpg" alt="船山先生定版形象 · 酒红斗篷"></div></a>'+
+
+    '<div class="sec-head wrap"><h2>酒城现场</h2><span class="sub">金刚区</span></div>'+
+    '<div class="king">'+
+      '<button data-go="ji:yi"><img loading="lazy" decoding="async" class="ph" src="assets/img05.jpg" alt="1955 街区阶梯与人群"><b>1955 街区</b><span>艺 · 规矩</span></button>'+
+      '<button data-go="entry:cheng2:c3"><img loading="lazy" decoding="async" class="ph" src="assets/img23.jpg" alt="大河街门头"><b>大河街</b><span>明清老街</span></button>'+
+      '<button data-go="entry:tian:t2"><img loading="lazy" decoding="async" class="ph" src="assets/img12.jpg" alt="川南丘陵与河谷"><b>川南糯高粱</b><span>天赐 · 原粮</span></button>'+
+      '<button data-go="journey"><img loading="lazy" decoding="async" class="ph" src="assets/img14.jpg" alt="老街夜色 · 灯火"><b>老街夜色</b><span>今日旅程</span></button>'+
+    "</div>"+
+
+    '<div class="sec-head wrap"><h2>今日推荐</h2><button class="more" data-go="events">全部节事 ›</button></div>'+
+    '<button class="today" data-go="events">'+
+      '<img loading="lazy" decoding="async" class="ph" src="assets/img15.jpg" alt="酒业博览会节事广场">'+
+      '<div class="band"><div><div class="eyebrow">TODAY · 节事</div><h3>中国国际酒业博览会</h3></div>'+
+      '<div class="when">每年<b> 3 月 </b><br>泸州江边</div></div>'+
+      '<div class="desc">全球酒业在江边相聚，<b>老窖池旁谈新酒</b>。第一次来泸州选这个时间，等于把酒城的精华一次看完。点开看全年节事日历。</div>'+
+    "</button>"+
+
+    '<div class="sec-head wrap"><h2>行深</h2><span class="sub">走进这座城</span></div>'+
+    '<div class="deep">'+
+      '<button data-go="journey">'+iconSm("route")+"<b>今日旅程</b><span>一日六站</span></button>"+
+      '<button data-go="events">'+iconSm("cal")+"<b>节事</b><span>按时来访</span></button>"+
+      '<button data-go="districts">'+iconSm("pin")+"<b>辖区筛选</b><span>四区三县</span></button>"+
+    "</div>"+
+    '<div class="foot-note">泸 香 记 · 记 酒 城</div>';
+},
+
+zhiwei:function(){
+  return '<div class="list-head"><div class="eyebrow">知味 · 五辑</div>'+
+    "<h1>先<em>知味</em>，再知城</h1>"+
+    "<p>五辑是一条阅读线：从一口窖的来历，读到一座城的日常。按顺序读，或挑感兴趣的先读。</p>"+
+    '<div class="loc">当前位置 · 知味 / 五辑总览</div></div>'+
+    ZHIWEI.map(function(j){
+      var read=readState.ji.indexOf(j.id)>=0;
+      return '<article class="ji" data-go="ji:'+j.id+'" tabindex="0" role="button" aria-label="'+esc(j.title)+'">'+
+        '<span class="cover"><img loading="lazy" decoding="async" src="'+j.photo+'" alt="'+esc(j.cap||j.title)+'">'+
+        '<span class="badge">'+j.no+' 辑<small>'+j.zi+'</small></span></span>'+
+        '<span class="body"><span class="main"><h3><span>'+j.zi+"</span>"+j.title+"</h3><p>"+j.lead+"</p>"+
+        '<span class="meta"><span class="tag">'+j.mins+"</span>"+
+        (read?'<span class="read">已读</span>':"<span>未读</span>")+"</span>"+
+        '<span class="socfoot">'+authorHTML(j.id)+
+        '<span class="soc">'+likeBtnHTML("ji",j.id)+favBtnHTML("ji",j.id)+
+        '<span class="socmini">'+iconSm("cmt")+commentCount(j.id)+"</span></span></span>"+
+        "</span></span></article>";
+    }).join("")+'<div style="height:30px"></div>';
+},
+
+ji:function(id){
+  var j=findJi(id);if(!j)return "";
+  var idx=ZHIWEI.indexOf(j),next=ZHIWEI[idx+1];
+  var h='<div class="read-hero"><div class="kicker"><span class="tag">知味 '+j.no+" 辑</span>"+
+    '<span class="tag">'+j.mins+"</span></div>"+
+    "<h1>"+j.zi+" · "+j.title+"</h1>"+
+    '<p class="lead">'+j.lead+"</p></div>"+authorRowHTML(j.id);
+  if(j.photo)h+='<figure class="photo" style="margin-top:20px"><img loading="lazy" decoding="async" src="'+j.photo+'" alt="'+esc(j.cap)+'"><figcaption>'+j.cap+"</figcaption></figure>";
+  h+='<div class="prose">'+j.body.map(function(s){
+    return "<h3>"+s[0]+"</h3><p>"+s[1]+"</p>"}).join("")+"</div>";
+  if(j.id==="xiang")h+=tasteHTML();
+  if(j.regions)h+=j.regions.map(function(r){
+    return '<div class="region"><div class="place">'+r[0]+"<small>"+r[1]+"</small></div><p>"+r[2]+"</p></div>"}).join("");
+  h+='<div class="comment"><div class="who"><div class="avatar">'+chuanshanFigure(52)+"</div>"+
+    "<div><b>船山先生点评</b><span>张问陶 · 泸州人 · 清代诗人</span></div></div>"+
+    "<p>"+j.comment+'</p><span class="seal">船山</span></div>';
+  h+=socBarHTML("ji",j.id,
+    '<button class="socbtn" data-act="share-ji">'+iconSm("share")+"转述</button>");
+  h+=commentsHTML("ji",j.id);
+  if(next)h+='<button class="next-ji" data-go="ji:'+next.id+'"><span><small>下一辑 · '+next.no+"</small><b>"+
+    next.zi+" · "+next.title+'</b></span><span>'+iconSm("arr")+"</span></button>";
+  else h+='<button class="next-ji" data-go="jiuzhi-root"><span><small>五辑读完</small><b>去酒志里查条目</b></span><span>'+iconSm("arr")+"</span></button>";
+  return h;
+},
+
+jiuzhi:function(){
+  var chips='<button class="chip'+(jzTag===""?" on":"")+'" data-jztag="">全部</button>'+
+    HOT_TAGS.map(function(t){
+      return '<button class="chip'+(jzTag===t?" on":"")+'" data-jztag="'+t+'">#'+t+
+        '<span class="n">'+tagCount(t)+"</span></button>";
+    }).join("");
+  return '<div class="list-head"><div class="eyebrow">酒志 · 六卷</div>'+
+    "<h1>一座城的<em>志书</em></h1>"+
+    "<p>知味是顺着读，酒志是按条目查。搜关键词，或点一个标签，把相关的条目聚到一起。中国白酒博物馆与西南要会 · 酒要会，是本期重点条目。</p>"+
+    '<div class="loc">当前位置 · 酒志 / 六卷总览</div></div>'+
+    '<div class="jz-tools"><div class="searchbox">'+iconSm("search")+
+    '<input id="jzSearch" type="search" placeholder="搜条目：窖池、白塔、博物馆…" value="'+esc(jzQuery)+'" aria-label="搜索酒志条目">'+
+    '<button class="clr" id="jzClear" data-jzclear style="display:'+(jzQuery||jzTag?"block":"none")+'">清除</button>'+
+    "</div></div>"+
+    '<div class="tagrow">'+chips+"</div>"+
+    '<div id="jzResults">'+jzResultsHTML()+"</div>";
+},
+
+vol:function(id){
+  var v=findVol(id);if(!v)return "";
+  return '<div class="list-head"><div class="eyebrow">酒志 · '+v.no+"</div>"+
+    "<h1>"+v.name+"</h1><p>"+v.desc+"</p>"+
+    '<div class="loc">当前位置 · 酒志 / '+v.no+" "+v.name+"</div></div>"+
+    v.entries.map(function(e,i){
+      var read=readState.entry.indexOf(e.id)>=0;
+      return '<article class="entry" data-go="entry:'+v.id+":"+e.id+'" tabindex="0" role="button" aria-label="'+esc(e.t)+'">'+
+        '<img loading="lazy" decoding="async" class="thumb" src="'+ENTRY_IMG[e.id]+'" alt="'+esc(e.t)+' 配图">'+
+        '<span class="idx">'+(i+1)+"</span>"+
+        '<span style="flex:1;min-width:0"><h3>'+e.t+(read?' <span class="tag" style="vertical-align:2px">已读</span>':"")+"</h3><p>"+e.s+"</p>"+
+        '<span class="socline">'+authorHTML(e.id)+
+        '<span class="soc">'+likeBtnHTML("entry",e.id)+favBtnHTML("entry",e.id)+
+        '<span class="socmini">'+iconSm("cmt")+commentCount(e.id)+"</span></span></span></span>"+
+        '<span class="arr">'+iconSm("arr")+"</span></article>";
+    }).join("")+'<div style="height:30px"></div>';
+},
+
+entry:function(arg){
+  var parts=arg.split(":"),found=findEntry(parts[0],parts[1]);
+  if(!found)return "";
+  var v=found.vol,e=found.entry;
+  var idx=v.entries.indexOf(e),next=v.entries[idx+1];
+  var taken=cards.some(function(c){return c.id===e.id});
+  return '<div class="read-hero"><div class="kicker"><span class="tag">酒志 · '+v.no+" "+v.name+"</span>"+
+    '<span class="tag">第 '+(idx+1)+" 条</span></div>"+
+    "<h1>"+e.t+"</h1>"+'<p class="lead">'+e.s+"</p></div>"+authorRowHTML(e.id)+
+    '<figure class="photo"><img loading="lazy" decoding="async" src="'+ENTRY_IMG[e.id]+'" alt="'+esc(e.t)+' 配图">'+
+    "<figcaption>酒志"+v.no+"「"+v.name+"」· "+e.t+
+    (e.id==="c4"?" · 建筑效果图":e.id==="c5"?" · 门面实拍":"")+"</figcaption></figure>"+
+    '<div class="prose"><p style="margin-top:16px">'+e.b+"</p></div>"+
+    '<div class="retell"><div class="r-k">转述卡 · 带走讲给下一个人</div>'+
+    '<div class="r-t">'+e.t+"</div>"+'<p class="r-b">'+e.r+"</p>"+
+    '<div class="r-f"><span>泸香记 · 酒志'+v.no+"「"+v.name+"」</span>"+
+    '<span class="seal">泸香</span></div></div>'+
+    socBarHTML("entry",e.id)+
+    '<div class="read-actions" style="padding-top:12px">'+
+      '<button class="btn '+(taken?"btn-wine":"btn-line")+'" data-act="take-card">'+iconSm("bag")+(taken?"已带走":"带走这张卡")+"</button>"+
+      '<button class="btn btn-line" data-act="copy-card">'+iconSm("copy")+"复制转述</button>"+
+    "</div>"+
+    commentsHTML("entry",e.id)+
+    (next?'<button class="next-ji" data-go="entry:'+v.id+":"+next.id+'"><span><small>'+v.no+' · 下一条</small><b>'+next.t+'</b></span><span>'+iconSm("arr")+'</span></button>' 
+         :'<button class="next-ji" data-act="back-vol"><span><small>'+v.no+' 读完</small><b>回到酒志六卷</b></span><span>'+iconSm("arr")+'</span></button>');
+},
+
+journey:function(){
+  var done=journeyDone.length;
+  return '<div class="list-head"><div class="eyebrow">行深 · 今日旅程</div>'+
+    "<h1>一日<em>六站</em>读泸州</h1>"+
+    "<p>从窖池到夜渡，一条线走完酒城的精华。点开每一站看说明，走完一站就打个卡。</p>"+
+    '<div class="loc">当前位置 · 首页 / 行深 / 今日旅程 · 已打卡 '+done+" / "+JOURNEY.length+"</div></div>"+
+    '<div class="list-banner"><img loading="lazy" decoding="async" src="assets/img14.jpg" alt="老街夜色"><span class="cap">从老街出发 · 一日六站</span></div>'+
+    '<div class="journey">'+JOURNEY.map(function(s,i){
+      var isDone=journeyDone.indexOf(i)>=0;
+      return '<div class="stop'+(isDone?" done":"")+(i===0?" open":"")+'" data-stop="'+i+'">'+
+        '<div class="time">'+s.time+'</div><div class="dot"></div>'+
+        '<div class="card"><img loading="lazy" decoding="async" class="ph" src="'+JOURNEY_IMG[i]+'" alt="'+esc(s.t)+' 配图">'+
+        '<h3>'+s.t+'<span class="st">'+(isDone?"已打卡":s.tag)+"</span></h3>"+
+        "<p>"+s.note+"</p>"+
+        '<div class="act"><button class="primary" data-check="'+i+'">'+(isDone?"取消打卡":"打卡这一站")+"</button></div>"+
+        "</div></div>";
+    }).join("")+"</div>"+
+    '<div class="foot-note">风 过 泸 州 带 酒 香</div>';
+},
+
+events:function(){
+  return '<div class="list-head"><div class="eyebrow">行深 · 节事</div>'+
+    "<h1>什么时候<em>来</em>最合适</h1>"+
+    "<p>泸州的节事跟着酒与节气走。选对日子，一座城的精华会自己排好队等你。</p>"+
+    '<div class="loc">当前位置 · 首页 / 行深 / 节事</div></div>'+
+    '<div class="list-banner"><img loading="lazy" decoding="async" src="assets/img22.jpg" alt="江畔夜色 · 节事氛围"><span class="cap">酒城节事 · 跟着酒与节气走</span></div>'+
+    EVENTS.map(function(e,ei){
+      return '<div class="event'+(e.hot?" hot":"")+'">'+
+        (EVENT_IMG[ei]?'<img loading="lazy" decoding="async" class="ph" src="'+EVENT_IMG[ei]+'" alt="'+esc(e.t)+' 配图">':"")+
+        '<div class="when"><span class="m">'+e.m+'</span><span class="tag">'+e.tag+"</span></div>"+
+        "<h3>"+e.t+"</h3><p>"+e.b+"</p>"+
+        '<div class="where">'+iconSm("pin")+e.w+"</div></div>";
+    }).join("")+'<div style="height:30px"></div>';
+},
+
+districts:function(){
+  return '<div class="list-head"><div class="eyebrow">行深 · 辖区筛选</div>'+
+    "<h1>四区三县，<em>各有酒香</em></h1>"+
+    "<p>泸州辖江阳、龙马潭、纳溪三区与泸县、合江、叙永、古蔺四县。按辖区筛选，看看每一片土地的信物。</p>"+
+    '<div class="loc">当前位置 · 首页 / 行深 / 辖区筛选</div></div>'+
+    '<div class="list-banner"><img loading="lazy" decoding="async" src="assets/img18.jpg" alt="片区规划图"><span class="cap">片区规划 · 四区三县</span></div>'+
+    '<div class="filters" id="districtFilters">'+DISTRICTS.map(function(d,i){
+      return '<button class="chip'+(i===0?" on":"")+'" data-district="'+d+'">'+d+"</button>"}).join("")+"</div>"+
+    '<div id="spotList">'+spotHTML("全部")+"</div>"+'<div style="height:30px"></div>';
+},
+
+mine:function(){
+  var jiDone=readState.ji.length,entryDone=readState.entry.length;
+  var entryTotal=VOLS.reduce(function(a,v){return a+v.entries.length},0);
+  var pct=Math.round((jiDone+entryDone)/(ZHIWEI.length+entryTotal)*100);
+  var last=readState.last;
+  var top=Object.keys(track.counts).sort(function(a,b){return track.counts[b]-track.counts[a]}).slice(0,5);
+  return '<div class="mine-hero"><img loading="lazy" decoding="async" src="assets/img16.jpg" alt="酒城片区鸟瞰 · 绿地与街区"></div>'+
+    '<div class="profile-head"><div class="avatar">泸</div>'+
+    "<div><h1>酒城访客</h1><p>当前位置 · 我的 · 帐号未绑定（Demo 2.0）</p></div></div>"+
+    '<div class="progress"><h3>读到哪儿了</h3>'+
+    (last?'<div class="last">上次读到：<button data-act="resume">'+esc(last.title)+" ›</button></div>"
+         :'<div class="last">还没开始读。从知味第一辑「史」开始吧。</div>')+
+    '<div class="bar"><i style="width:'+pct+'%"></i></div>'+
+    '<div class="nums"><span>知味 <b>'+jiDone+" / 5</b> 辑</span><span>酒志 <b>"+entryDone+" / "+entryTotal+"</b> 条</span><span>总进度 <b>"+pct+"%</b></span></div>"+
+    '<div class="nums" style="margin-top:10px"><span>点赞 <b>'+likes.length+"</b></span><span>评论 <b>"+
+    myCommentTotal()+"</b></span><span>关注 <b>"+follows.length+"</b> 个账号</span></div></div>"+
+    '<div class="menu">'+
+      '<button data-go="saved"><span class="ic">'+iconSm("heart")+'</span><span class="t"><b>我的收藏</b><span>收藏的辑与条目</span></span><span class="cnt">'+favs.length+'</span><span class="arr">'+iconSm("arr")+"</span></button>"+
+      '<button data-go="mycomments"><span class="ic">'+iconSm("cmt")+'</span><span class="t"><b>我的评论</b><span>在条目下说过的话</span></span><span class="cnt">'+myCommentTotal()+'</span><span class="arr">'+iconSm("arr")+"</span></button>"+
+      '<button data-go="mycards"><span class="ic">'+iconSm("card")+'</span><span class="t"><b>转述卡 · 带走的</b><span>带走讲给下一个人听</span></span><span class="cnt">'+cards.length+'</span><span class="arr">'+iconSm("arr")+"</span></button>"+
+      '<button data-go="journey"><span class="ic">'+iconSm("route")+'</span><span class="t"><b>今日旅程</b><span>一日六站 · 已打卡 '+journeyDone.length+' 站</span></span><span class="arr">'+iconSm("arr")+'</span></button>'+
+      '<button data-go="design"><span class="ic"><img loading="lazy" decoding="async" src="assets/img02.jpg" alt="船山先生头像"></span><span class="t"><b>设计规范 · 图标系统</b><span>实物提取 · 导航 / 金刚区 / 功能图标</span></span><span class="arr">'+iconSm("arr")+"</span></button>"+
+      '<button data-act="account"><span class="ic">'+iconSm("user")+'</span><span class="t"><b>帐号</b><span>昵称 · 绑定手机 · 设置</span></span><span class="arr">'+iconSm("arr")+"</span></button>"+
+    "</div>"+
+    '<div class="track-box"><h4>访问记录（埋点）</h4>'+
+    "<p>Demo 2.0 已接入页面访问埋点，记录保存在本机 localStorage，供可用性测试复盘页面路径。</p>"+
+    (top.length?top.map(function(k){return '<div class="row"><span>'+esc(k)+"</span><b>"+track.counts[k]+" 次</b></div>"}).join("")
+               :'<div class="row"><span>暂无记录</span></div>')+
+    '<button class="clear" data-act="clear-track">清除访问记录</button></div>';
+},
+
+saved:function(){
+  if(!favs.length)return '<div class="empty"><b>还没有收藏</b>在知味阅读页或酒志条目页点收藏，<br>就会收进这里。</div>';
+  return '<div style="height:8px"></div>'+favs.map(function(f){
+    return '<button class="saved-item" data-fav="'+f.kind+":"+f.id+'">'+
+      '<span style="color:var(--wine)">'+iconSm("heart")+'</span><span class="t"><b>'+esc(f.title)+"</b><span>"+esc(f.sub)+"</span></span>"+
+      '<span style="color:var(--ink3)">'+iconSm("arr")+"</span></button>";
+  }).join("")+'<div style="height:30px"></div>';
+},
+
+mycards:function(){
+  if(!cards.length)return '<div class="empty"><b>还没带走转述卡</b>去酒志读一条，<br>把末尾的转述卡带走，讲给下一个人听。</div>';
+  return cards.map(function(c){
+    return '<div class="retell"><div class="r-k">转述卡 · '+esc(c.vol)+"</div>"+
+      '<div class="r-t">'+esc(c.title)+'</div><p class="r-b">'+esc(c.text)+"</p>"+
+      '<div class="r-f"><span>泸香记 · 酒志</span><span class="seal">泸香</span></div></div>'+
+      '<div class="read-actions" style="padding-top:14px"><button class="btn btn-line" data-copy="'+esc(c.text)+'">'+iconSm("copy")+"复制这张卡</button></div>";
+  }).join("")+'<div style="height:30px"></div>';
+},
+
+mycomments:function(){
+  var rows=[];
+  Object.keys(myComments).forEach(function(id){
+    var meta=favMeta(id.length===1||findJi(id)?"ji":"entry",id);
+    var kind=findJi(id)?"ji":"entry";
+    myComments[id].forEach(function(c){
+      rows.push({id:id,kind:kind,title:meta.title,text:c.text,t:c.t});
+    });
+  });
+  rows.sort(function(a,b){return b.t-a.t});
+  if(!rows.length)return '<div class="empty"><b>还没有评论</b>去任意条目页底部，<br>说说你对酒城的第一印象。</div>';
+  return '<div style="height:8px"></div>'+rows.map(function(r){
+    return '<div class="saved-item" data-fav="'+r.kind+":"+r.id+'" role="button" tabindex="0" style="cursor:pointer">'+
+      avatarHTML("酒城访客",36)+
+      '<span class="t"><b>'+esc(r.title)+"</b><span>"+esc(r.text)+"</span>"+
+      '<span>'+cmtTime(r.t)+"</span></span>"+
+      '<span style="color:var(--ink3)">'+iconSm("arr")+"</span></div>";
+  }).join("")+'<div style="height:30px"></div>';
+},
+
+design:function(){
+  return '<div class="list-head"><div class="eyebrow">设计规范 · 图标系统</div>'+
+    "<h1>从实物<em>提取</em>的符号</h1>"+
+    "<p>图标不凭空想象：麒麟照正面兽首与两侧圆鼓，白塔照七层密檐逐层收分，老窖池照窖包阵列与尽头的红门。选中态酒红填充，未选态墨线描边。</p>"+
+    '<div class="loc">当前位置 · 我的 / 设计规范</div></div>'+
+    '<div class="extract">'+
+      '<figure><img loading="lazy" decoding="async" class="pose" src="assets/img09.jpg" alt="船山先生定版形象 · 正面"><figcaption><b>船山先生 · 正面</b>同游卡 / 点评头像</figcaption></figure>'+
+      '<figure><img loading="lazy" decoding="async" class="pose" src="assets/img30.jpg" alt="船山先生定版形象 · 侧面"><figcaption><b>船山先生 · 侧面</b>引导页</figcaption></figure>'+
+      '<figure><img loading="lazy" decoding="async" class="pose" src="assets/img31.jpg" alt="船山先生定版形象 · 背面"><figcaption><b>船山先生 · 背面</b>斗篷金线刺绣</figcaption></figure>'+
+    "</div>"+
+    '<div class="spec-img"><img loading="lazy" decoding="async" src="assets/img32.jpg" alt="泸香记图标设计原稿 · 一级入口与知味五辑"></div>'+
+    '<p class="spec-cap">图标设计原稿 —— 一级入口：首页 / 知味 / 酒志 / 我的；知味五辑：史 / 香 / 艺 / 器 / 城。墨色 #332E29 · 酒红 #7A2B2B · 陈酿金 #C9A863 · 宣纸米白 #F5F1EA。</p>'+
+    '<div class="spec-img"><img loading="lazy" decoding="async" src="assets/img33.jpg" alt="泸香记信息架构图 v3"></div>'+
+    '<p class="spec-cap">信息架构图 v3 —— 发现 / 知味 / 酒志 / 我的四条线，与 Demo 2.0 的页面结构一一对应。</p><div class="spec-img"><img loading="lazy" decoding="async" src="assets/img34.jpg" alt="船山先生定版形象三视图 · 正面侧面背面"></div><p class="spec-cap">船山先生 · 张问陶定版形象三视图 —— 发髻金簪、短须、酒红斗篷金线刺绣、墨青内袍。正面用于同游卡与点评头像，引导页与规范页同源。</p>'+
+    '<div style="height:30px"></div>';
+}
+};
+
+function spotHTML(d){
+  var list=SPOTS.filter(function(s){return d==="全部"||s.d===d});
+  if(!list.length)return '<div class="empty"><b>这一辖区暂无条目</b>换一个辖区看看。</div>';
+  return list.map(function(s){
+    return '<div class="spot">'+(SPOT_IMG[s.t]?'<img loading="lazy" decoding="async" class="thumb" src="'+SPOT_IMG[s.t]+'" alt="'+esc(s.t)+' 配图">':"")+
+      '<div class="main"><div class="top"><h3>'+s.t+'</h3><span class="tag">'+s.tag+"</span></div>"+
+      '<div class="dist" style="margin-top:5px">'+s.d+"</div><p>"+s.b+"</p></div></div>";
+  }).join("");
+}
+
+/* ---- 知味 02 香：三段 + 味觉量条 ---- */
+var tasteStage=0;
+var TASTE=[
+ {zi:"闻",sub:"先闻香",b:"杯口凑近鼻尖，先闻到的是一股<b>窖香</b>——像老木头、湿泥土与熟透的粮食混在一起的暖香，那是窖泥里微生物四百年的作品。轻晃酒杯，香气再上一层：粮香、果香次第打开。闻香识酒，泸州酒的香，是沉的、厚的，不飘。"},
+ {zi:"含",sub:"再含味",b:"酒入口，先别咽，让它在舌面停三秒。舌尖是甜，舌侧是酸，舌根微微发苦——<b>绵甜</b>是泸州酒的第一印象，辛辣被醇厚包裹着，不冲、不燥。含得住，才品得出层次。"},
+ {zi:"咽",sub:"后回甘",b:"咽下去之后，真正的表演才开始：一股暖意从喉咙升起，<b>回甘</b>在口腔里慢慢返上来，香气从鼻腔后部再次涌出，停留十几秒不散。行家说的「尾净味长」，就是这一段。"}
+];
+var METERS=[
+ {name:"辛辣",ref:4,desc:"入口的刺激感"},
+ {name:"醇厚",ref:8,desc:"酒体的饱满与窖香"},
+ {name:"甘冽",ref:7,desc:"咽后回甘的清冽"}
+];
+var meterVals=[4,8,7];
+function tasteHTML(){
+  return '<div class="prose"><h3>一口酒的三段</h3></div>'+
+  '<div class="taste-tabs">'+TASTE.map(function(t,i){
+    return '<button data-taste="'+i+'" class="'+(i===tasteStage?"on":"")+'">'+t.zi+"<small>"+t.sub+"</small></button>"}).join("")+"</div>"+
+  '<div class="taste-body" id="tasteBody"><p>'+TASTE[tasteStage].b+"</p></div>"+
+  '<div class="meters"><h4>味觉量条 · 调出你的那一口</h4>'+
+  '<p class="hint">黑线是泸州浓香型白酒的参考值。拖动滑杆，标出你记忆中那一口的辛辣、醇厚与甘冽。</p>'+
+  METERS.map(function(m,i){
+    return '<div class="meter"><div class="lab"><b>'+m.name+'</b><span>'+m.desc+" · 你标了 <b id=\"mv"+i+'">'+meterVals[i]+"</b> / 参考 "+m.ref+"</span></div>"+
+    '<div class="track"><div class="fill" id="mf'+i+'" style="width:'+(meterVals[i]*10)+'%"></div>'+
+    '<div class="ref" style="left:calc('+(m.ref*10)+'% - 1px)"></div></div>'+
+    '<input type="range" min="0" max="10" step="1" value="'+meterVals[i]+'" data-meter="'+i+'" aria-label="'+m.name+'"></div>';
+  }).join("")+
+  '<div class="verdict" id="meterVerdict">'+meterVerdict()+"</div></div>";
+}
+function meterVerdict(){
+  var d=meterVals.map(function(v,i){return Math.abs(v-METERS[i].ref)}).reduce(function(a,b){return a+b},0);
+  if(d===0)return "<b>分毫不差。</b>你标的正是泸州浓香的标准画像：辛辣收敛，醇厚当家，甘冽收尾。";
+  if(d<=3)return "<b>很接近了。</b>你的味觉记忆和泸州酒的参考画像只差一点——醇厚是它的底色，辛辣从来不是主角。";
+  if(meterVals[0]>=7)return "<b>你记住了辣，忘了厚。</b>泸州酒的辛辣被窖香包裹着，入口先是绵甜。下次含三秒再咽，试试。";
+  return "<b>这更像另一杯酒。</b>泸州浓香的画像是：醇厚最高、甘冽次之、辛辣最收敛。照着黑线再调一次看看。";
+}
+</script>
+<script>
+/* ================= interactions ================= */
+function copyText(text,okMsg){
+  function done(){toast(okMsg||"已复制，去讲给下一个人听")}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,function(){fallback()});
+  }else fallback();
+  function fallback(){
+    var ta=document.createElement("textarea");ta.value=text;
+    ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);
+    ta.select();try{document.execCommand("copy");done()}catch(e){toast("复制失败，请长按文本复制")}
+    document.body.removeChild(ta);
+  }
+}
+function navTo(spec){
+  var cur=stack[stack.length-1];
+  var fromTab={home:"首页",zhiwei:"知味",jiuzhi:"酒志",mine:"我的"}[cur.tab]||"首页";
+  var parts=spec.split(":");
+  if(parts[0]==="ji"){
+    var j=findJi(parts[1]);if(!j)return;
+    markRead("ji",j.id,"知味"+j.no+"辑 · "+j.zi+" "+j.title);
+    go("ji",j.id,fromTab+" / <b>知味 "+j.no+" 辑</b>","知味 · "+j.zi+" "+j.title);
+  }else if(parts[0]==="vol"){
+    var v=findVol(parts[1]);if(!v)return;
+    go("vol",v.id,"酒志 / <b>"+v.no+"</b>","酒志 · "+v.name);
+  }else if(parts[0]==="entry"){
+    var f=findEntry(parts[1],parts[2]);if(!f)return;
+    markRead("entry",f.entry.id,"酒志"+f.vol.no+"「"+f.vol.name+"」· "+f.entry.t);
+    go("entry",parts[1]+":"+parts[2],fromTab+" / 酒志"+f.vol.no+"「"+f.vol.name+"」 / <b>条目</b>",f.entry.t);
+  }else if(parts[0]==="events"){
+    go("events",null,fromTab+" / 行深 / <b>节事</b>","节事 · 什么时候来");
+  }else if(parts[0]==="journey"){
+    go("journey",null,fromTab+" / 行深 / <b>今日旅程</b>","今日旅程 · 一日六站");
+  }else if(parts[0]==="districts"){
+    go("districts",null,fromTab+" / 行深 / <b>辖区筛选</b>","辖区筛选 · 四区三县");
+  }else if(parts[0]==="saved"){
+    go("saved",null,"我的 / <b>收藏</b>","我的收藏");
+  }else if(parts[0]==="mycards"){
+    go("mycards",null,"我的 / <b>带走的</b>","转述卡 · 带走的");
+  }else if(parts[0]==="mycomments"){
+    go("mycomments",null,"我的 / <b>评论</b>","我的评论");
+  }else if(parts[0]==="design"){
+    go("design",null,"我的 / <b>设计规范</b>","设计规范 · 图标系统");
+  }else if(parts[0]==="jiuzhi-root"){
+    goTab("jiuzhi");
+  }
+}
+function popFav(el){
+  el.classList.remove("favpop");void el.offsetWidth;el.classList.add("favpop");
+}
+function syncSocial(kind,id){
+  Array.prototype.forEach.call(screen.querySelectorAll('[data-favbtn="'+kind+":"+id+'"]'),function(el){
+    el.classList.toggle("on",isFav(kind,id));
+    var c=el.querySelector(".cnt");if(c)c.textContent=favCount(kind,id);
+    if(el.classList.contains("socbtn"))
+      el.innerHTML=iconSm("star")+(isFav(kind,id)?"已收藏":"收藏")+' <span class="cnt">'+favCount(kind,id)+"</span>";
+  });
+  Array.prototype.forEach.call(screen.querySelectorAll('[data-likebtn="'+kind+":"+id+'"]'),function(el){
+    el.classList.toggle("on",isLiked(kind,id));
+    var c=el.querySelector(".cnt");if(c)c.textContent=likeCount(kind,id);
+  });
+}
+function refreshComments(kind,id){
+  var box=document.getElementById("commentsBox");
+  if(box){box.innerHTML=commentsInnerHTML(kind,id);bindComments(box)}
+  Array.prototype.forEach.call(screen.querySelectorAll("[data-cmtcount]"),function(el){
+    el.textContent=commentCount(id);
+  });
+}
+function bindComments(root){
+  var send=root.querySelector("[data-sendcmt]");
+  if(send){
+    var parts=send.getAttribute("data-sendcmt").split(":");
+    var submit=function(){
+      var inp=document.getElementById("cmtInput");
+      var text=inp?inp.value.trim():"";
+      if(!text){toast("先写点什么再发送");return}
+      if(!myComments[parts[1]])myComments[parts[1]]=[];
+      myComments[parts[1]].unshift({text:text,t:Date.now()});
+      save("lxj_comments",myComments);
+      refreshComments(parts[0],parts[1]);
+      toast("评论已发布");
+    };
+    send.onclick=function(ev){ev.stopPropagation();submit()};
+    var inp2=root.querySelector("#cmtInput");
+    if(inp2)inp2.onkeydown=function(ev){if(ev.key==="Enter"){ev.preventDefault();submit()}};
+  }
+  Array.prototype.forEach.call(root.querySelectorAll("[data-delcmt]"),function(el){
+    el.onclick=function(ev){
+      ev.stopPropagation();
+      var p=el.getAttribute("data-delcmt").split(":");
+      var arr=myComments[p[0]]||[];
+      arr.splice(parseInt(p[1],10),1);
+      myComments[p[0]]=arr;save("lxj_comments",myComments);
+      var cur=stack[stack.length-1];
+      refreshComments(cur.page==="ji"?"ji":"entry",p[0]);
+      toast("评论已删除");
+    };
+  });
+}
+function bindCards(root){
+  Array.prototype.forEach.call(root.querySelectorAll("[data-go]"),function(el){
+    el.onclick=function(){navTo(el.getAttribute("data-go"))};
+    if(el.tagName!=="BUTTON"){
+      el.onkeydown=function(ev){
+        if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();navTo(el.getAttribute("data-go"))}
+      };
+    }
+  });
+  Array.prototype.forEach.call(root.querySelectorAll("[data-favbtn]"),function(el){
+    el.onclick=function(ev){
+      ev.stopPropagation();
+      var p=el.getAttribute("data-favbtn").split(":"),m=favMeta(p[0],p[1]);
+      toggleFav(p[0],p[1],m.title,m.sub);
+      syncSocial(p[0],p[1]);popFav(el);
+    };
+  });
+  Array.prototype.forEach.call(root.querySelectorAll("[data-likebtn]"),function(el){
+    el.onclick=function(ev){
+      ev.stopPropagation();
+      var p=el.getAttribute("data-likebtn").split(":");
+      toggleLike(p[0],p[1]);
+      syncSocial(p[0],p[1]);popFav(el);
+    };
+  });
+  Array.prototype.forEach.call(root.querySelectorAll("[data-follow]"),function(el){
+    el.onclick=function(ev){
+      ev.stopPropagation();
+      var name=el.getAttribute("data-follow");
+      if(follows.indexOf(name)>=0){follows=follows.filter(function(x){return x!==name});
+        toast("已取消关注 "+name);}
+      else{follows.unshift(name);toast("已关注 "+name);}
+      save("lxj_follows",follows);
+      var on=follows.indexOf(name)>=0;
+      el.classList.toggle("on",on);el.textContent=on?"已关注":"+ 关注";
+    };
+  });
+  Array.prototype.forEach.call(root.querySelectorAll("[data-gocmt]"),function(el){
+    el.onclick=function(ev){
+      ev.stopPropagation();
+      var box=document.getElementById("commentsBox");
+      if(box){
+        var top=box.getBoundingClientRect().top-screen.getBoundingClientRect().top+screen.scrollTop-12;
+        screen.scrollTo({top:top,behavior:"smooth"});
+        var inp=document.getElementById("cmtInput");
+        if(inp)setTimeout(function(){inp.focus()},450);
+      }
+    };
+  });
+  bindComments(root);
+  Array.prototype.forEach.call(root.querySelectorAll("[data-taggo]"),function(el){
+    el.onclick=function(ev){
+      ev.stopPropagation();
+      jzTag=el.getAttribute("data-taggo");jzQuery="";goTab("jiuzhi");
+    };
+  });
+  Array.prototype.forEach.call(root.querySelectorAll("[data-jzclear]"),function(el){
+    el.onclick=function(ev){ev.stopPropagation();jzQuery="";jzTag="";render()};
+  });
+}
+function refreshJz(){
+  var r=document.getElementById("jzResults");
+  if(r){r.innerHTML=jzResultsHTML();bindCards(r)}
+  var clr=document.getElementById("jzClear");
+  if(clr)clr.style.display=(jzQuery||jzTag)?"block":"none";
+}
+function bind(cur){
+  bindCards(screen);
+  /* hero carousel: dots + autoplay + drag-guard */
+  var track=document.getElementById("heroTrack");
+  if(track){
+    var dots=document.getElementById("heroDots").children;
+    var idx=0,downX=null,moved=false;
+    var setDots=function(i){idx=i;
+      for(var j=0;j<dots.length;j++)dots[j].className=j===i?"on":"";};
+    track.onscroll=function(){
+      var i=Math.round(track.scrollLeft/track.clientWidth);
+      if(i!==idx&&i>=0&&i<dots.length)setDots(i);
+    };
+    var advance=function(){
+      var next=(idx+1)%dots.length;
+      track.scrollTo({left:next*track.clientWidth,behavior:"smooth"});
+      setDots(next);
+    };
+    var startAuto=function(){
+      if(heroTimer)clearInterval(heroTimer);
+      if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+      heroTimer=setInterval(advance,3600);
+    };
+    startAuto();
+    track.addEventListener("pointerdown",function(ev){
+      downX=ev.clientX;moved=false;
+      if(heroTimer){clearInterval(heroTimer);heroTimer=null}
+      if(heroResume)clearTimeout(heroResume);
+    });
+    track.addEventListener("pointermove",function(ev){
+      if(downX!==null&&Math.abs(ev.clientX-downX)>12)moved=true;
+    });
+    var resume=function(){
+      downX=null;
+      if(heroResume)clearTimeout(heroResume);
+      heroResume=setTimeout(startAuto,6000);
+    };
+    track.addEventListener("pointerup",resume);
+    track.addEventListener("pointercancel",resume);
+    track.addEventListener("click",function(ev){
+      if(moved){ev.stopPropagation();ev.preventDefault();moved=false}
+    },true);
+  }
+  /* jiuzhi search + tag chips: filter in place, keep focus & scroll */
+  var jzInput=screen.querySelector("#jzSearch");
+  if(jzInput){
+    jzInput.oninput=function(){jzQuery=jzInput.value.trim();refreshJz()};
+  }
+  Array.prototype.forEach.call(screen.querySelectorAll("[data-jztag]"),function(el){
+    el.onclick=function(){
+      var t=el.getAttribute("data-jztag");
+      jzTag=(t===""||jzTag===t)?"":t;
+      Array.prototype.forEach.call(screen.querySelectorAll("[data-jztag]"),function(b){
+        b.className="chip"+((b.getAttribute("data-jztag")||"")===jzTag?" on":"");
+      });
+      refreshJz();
+    };
+  });
+  Array.prototype.forEach.call(screen.querySelectorAll("[data-act]"),function(el){
+    el.onclick=function(ev){
+      ev.stopPropagation();
+      var act=el.getAttribute("data-act");
+      if(act==="skip"){onboardIdx=0;goTab("home")}
+      else if(act==="next"){
+        if(onboardIdx<ONBOARD.length-1){onboardIdx++;render()}
+        else{onboardIdx=0;goTab("home")}
+      }
+      else if(act==="share-ji"){
+        var j2=findJi(cur.arg);
+        copyText("【泸香记 · 知味"+j2.no+"辑】"+j2.zi+" · "+j2.title+"\n"+j2.lead+"\n船山先生说："+j2.comment,"转述文案已复制");
+      }
+      else if(act==="take-card"){
+        var f2=findEntry(cur.arg.split(":")[0],cur.arg.split(":")[1]);
+        if(cards.some(function(c){return c.id===f2.entry.id})){
+          cards=cards.filter(function(c){return c.id!==f2.entry.id});
+          toast("已从「带走的」移除");
+        }else{
+          cards.unshift({id:f2.entry.id,title:f2.entry.t,text:f2.entry.r,
+            vol:"酒志"+f2.vol.no+"「"+f2.vol.name+"」"});
+          toast("已带走 · 在「我的」里查看");
+        }
+        save("lxj_cards",cards);render();
+      }
+      else if(act==="copy-card"){
+        var f3=findEntry(cur.arg.split(":")[0],cur.arg.split(":")[1]);
+        copyText("【泸香记 · 转述卡】"+f3.entry.t+"\n"+f3.entry.r+"\n——酒志"+f3.vol.no+"「"+f3.vol.name+"」");
+      }
+      else if(act==="back-vol"){goTab("jiuzhi")}
+      else if(act==="resume"){
+        var last=readState.last;if(!last)return;
+        if(last.kind==="ji")navTo("ji:"+last.id);
+        else{
+          for(var i=0;i<VOLS.length;i++){
+            if(VOLS[i].entries.some(function(e){return e.id===last.id})){
+              navTo("entry:"+VOLS[i].id+":"+last.id);break;
+            }
+          }
+        }
+      }
+      else if(act==="account"){toast("Demo 2.0 未接入帐号系统")}
+      else if(act==="clear-track"){
+        track={counts:{},log:[]};save("lxj_track",track);
+        toast("访问记录已清除");render();
+      }
+    };
+  });
+  Array.prototype.forEach.call(screen.querySelectorAll("[data-fav]"),function(el){
+    el.onclick=function(){
+      var p=el.getAttribute("data-fav").split(":");
+      if(p[0]==="ji")navTo("ji:"+p[1]);
+      else{
+        for(var i=0;i<VOLS.length;i++){
+          if(VOLS[i].entries.some(function(e){return e.id===p[1]})){
+            navTo("entry:"+VOLS[i].id+":"+p[1]);break;
+          }
+        }
+      }
+    };
+  });
+  Array.prototype.forEach.call(screen.querySelectorAll("[data-copy]"),function(el){
+    el.onclick=function(){copyText("【泸香记 · 转述卡】"+el.getAttribute("data-copy"))};
+  });
+  /* taste tabs + meters */
+  Array.prototype.forEach.call(screen.querySelectorAll("[data-taste]"),function(el){
+    el.onclick=function(){
+      tasteStage=parseInt(el.getAttribute("data-taste"),10);
+      Array.prototype.forEach.call(screen.querySelectorAll("[data-taste]"),function(b){
+        b.className=parseInt(b.getAttribute("data-taste"),10)===tasteStage?"on":"";
+      });
+      document.getElementById("tasteBody").innerHTML="<p>"+TASTE[tasteStage].b+"</p>";
+    };
+  });
+  Array.prototype.forEach.call(screen.querySelectorAll("[data-meter]"),function(el){
+    el.oninput=function(){
+      var i=parseInt(el.getAttribute("data-meter"),10);
+      meterVals[i]=parseInt(el.value,10);
+      document.getElementById("mv"+i).textContent=meterVals[i];
+      document.getElementById("mf"+i).style.width=(meterVals[i]*10)+"%";
+      document.getElementById("meterVerdict").innerHTML=meterVerdict();
+    };
+  });
+  /* district filter */
+  Array.prototype.forEach.call(screen.querySelectorAll("[data-district]"),function(el){
+    el.onclick=function(){
+      Array.prototype.forEach.call(screen.querySelectorAll("[data-district]"),function(b){
+        b.className="chip"+(b===el?" on":"");
+      });
+      document.getElementById("spotList").innerHTML=spotHTML(el.getAttribute("data-district"));
+      trackPage("辖区筛选 · "+el.getAttribute("data-district"));
+    };
+  });
+  /* journey stops */
+  Array.prototype.forEach.call(screen.querySelectorAll("[data-stop]"),function(el){
+    el.querySelector(".card").onclick=function(){el.classList.toggle("open")};
+  });
+  Array.prototype.forEach.call(screen.querySelectorAll("[data-check]"),function(el){
+    el.onclick=function(ev){
+      ev.stopPropagation();
+      var i=parseInt(el.getAttribute("data-check"),10);
+      if(journeyDone.indexOf(i)>=0)journeyDone=journeyDone.filter(function(x){return x!==i});
+      else{journeyDone.push(i);toast("打卡成功 · "+JOURNEY[i].t)}
+      save("lxj_journey",journeyDone);render();
+    };
+  });
+}
+
+/* clock + init */
+(function(){
+  var d=new Date(),h=d.getHours(),m=d.getMinutes();
+  document.getElementById("clock").textContent=h+":"+(m<10?"0":"")+m;
+})();
+stack=[{page:"onboard",tab:"home"}];
+render();
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script></body>
+</html>
